@@ -45,7 +45,7 @@ QString DownloadItem::stateText() const
     case State::Running: return QStringLiteral("Läuft");
     case State::Finished: return QStringLiteral("Fertig");
     case State::Failed: return QStringLiteral("Fehler");
-    case State::Stopped: return QStringLiteral("Gestoppt");
+    case State::Stopped: return bytesDone > 0 ? QStringLiteral("Gestoppt") : QStringLiteral("Nicht gestartet");
     }
     return QString();
 }
@@ -642,8 +642,12 @@ bool DownloadManager::load(const QString &path)
             continue;
         it.id = m_nextId++;
         it.state = finished ? DownloadItem::State::Finished : DownloadItem::State::Stopped;
-        if (finished)
+        if (finished) {
             it.permille = 1000;
+            it.bytesDone = QFileInfo(it.targetPath()).size();
+        } else {
+            it.bytesDone = QFileInfo(it.targetPath() + QStringLiteral(".part")).size();
+        }
         m_items.append(new DownloadItem(it));
         emit itemAdded(int(m_items.size()) - 1);
     }

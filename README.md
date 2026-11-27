@@ -13,6 +13,10 @@ Sender – eine Neuimplementierung des Funktionsumfangs von
 
 Details und Stand: [doc/FEATURES.md](doc/FEATURES.md).
 
+![Filme-Tab mit 700 000 Filmen](doc/screenshot-filme.png)
+
+Leistung (synthetische Liste, 700 000 Filme, 4 Kerne): Einlesen ca. 5 s, ca. 750 MB RAM, Suche 20–150 ms.
+
 ## Bauen
 
 Voraussetzungen: Qt ≥ 6.2 (Core, Network, Concurrent, Widgets, Test), liblzma (xz-utils), C++17-Compiler.
