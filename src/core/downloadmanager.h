@@ -1,0 +1,114 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#pragma once
+
+#include "appsettings.h"
+#include "film.h"
+
+#include <QDateTime>
+#include <QElapsedTimer>
+#include <QObject>
+#include <QPointer>
+#include <QVector>
+#include <memory>
+
+class QNetworkAccessManager;
+class QNetworkReply;
+class QProcess;
+class QFile;
+class QTimer;
+class History;
+
+struct DownloadItem
+{
+    enum class State { Queued, Running, Finished, Failed, Stopped };
+    enum class Type { Direct, Ffmpeg };
+
+    int id = 0;
+    QString sender, thema, title, url, website, subtitleUrl;
+    QByteArray description;
+    qint64 filmTimestamp = 0;
+    qint32 durationSecs = 0;
+    QString targetDir;
+    QString fileName;
+    QString aboName;           // non-empty for abo downloads
+    Type type = Type::Direct;
+    State state = State::Queued;
+    QDateTime added;
+
+    // runtime
+    int permille = -1;         // progress 0..1000, -1 = unknown
+    qint64 bytesDone = 0;
+    qint64 bytesTotal = 0;
+    qint64 speed = 0;          // bytes/s
+    int remainingSecs = -1;
+    QString message;
+
+    QString targetPath() const;
+    QString stateText() const;
+    bool isActive() const { return state == State::Queued || state == State::Running; }
+};
+
+class DownloadManager : public QObject
+{
+    Q_OBJECT
+public:
+    DownloadManager(QNetworkAccessManager *nam, const AppSettings *settings, History *aboHistory,
+                    QObject *parent = nullptr);
+    ~DownloadManager() override;
+
+    int count() const { return int(m_items.size()); }
+    const DownloadItem &at(int row) const { return *m_items.at(row); }
+    int rowOf(int id) const;
+
+    // Creates a download for the film in the configured resolution. Returns the new id
+    // or 0 if a download for the URL already exists.
+    int addFilm(const Film &film, Resolution res, const QString &aboName = QString(),
+                const QString &subDir = QString(), bool start = true);
+    int addItem(DownloadItem item, bool start = true);
+    bool containsUrl(const QString &url) const;
+
+    void start(int id);
+    void stop(int id);
+    void remove(int id);
+    void startAll();
+    void stopAll();
+    void removeFinished();
+
+    int runningCount() const;
+    int queuedCount() const;
+    qint64 totalSpeed() const;
+
+    bool load(const QString &path);
+    bool save(const QString &path) const;
+
+signals:
+    void itemChanged(int row);
+    void itemAdded(int row);
+    void itemAboutToBeRemoved(int row);
+    void itemRemoved();
+    void downloadFinished(int id, bool ok);
+
+private:
+    struct Job;
+    void schedule();
+    void launch(DownloadItem &item);
+    void launchDirect(DownloadItem &item, Job &job);
+    void launchFfmpeg(DownloadItem &item, Job &job);
+    void finishJob(int id, bool ok, const QString &message);
+    void postProcess(DownloadItem &item);
+    void writeInfoFile(const DownloadItem &item);
+    void fetchSubtitle(const DownloadItem &item);
+    void notify(int id);
+    void throttleTick();
+    void readReply(Job &job, qint64 maxBytes);
+    DownloadItem *find(int id);
+
+    QNetworkAccessManager *m_nam;
+    const AppSettings *m_settings;
+    History *m_aboHistory;
+    QVector<DownloadItem *> m_items;
+    QHash<int, Job *> m_jobs;
+    int m_nextId = 1;
+    QTimer *m_throttle = nullptr;
+    qint64 m_budget = 0;
+};
