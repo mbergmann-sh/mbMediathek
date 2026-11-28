@@ -33,10 +33,6 @@ Benötigt: Qt 6 (MSVC 2022 64-bit) mit Qt Installer Framework (beides über den 
 Visual Studio 2022 Build Tools und liblzma, z. B. `vcpkg install liblzma:x64-windows`.
 Pfade lassen sich übergeben: `build-installer.bat -QtDir C:\Qt\6.8.3\msvc2022_64 -LzmaDir C:\vcpkg\installed\x64-windows`.
 
-Automatisch: GitHub Actions (`.github/workflows/build.yml`) baut bei jedem Push den Installer und das
-Debian-Paket; die Dateien stehen unter *Actions → Build → Artifacts*. Bei einem Tag `v*` werden sie an das
-Release gehängt.
-
 ## Debian-/Ubuntu-Paket
 
 ```sh
