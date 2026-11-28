@@ -8,7 +8,7 @@
     <ProductUrl>https://github.com/mbergmann-sh/mbmediathek</ProductUrl>
     <InstallerApplicationIcon>mbmediathek</InstallerApplicationIcon>
     <InstallerWindowIcon>mbmediathek.png</InstallerWindowIcon>
-    <Logo>mbmediathek.png</Logo>
+    <Logo>logo.png</Logo>
     <StartMenuDir>mbMediathek</StartMenuDir>
     <TargetDir>@ApplicationsDirX64@/mbMediathek</TargetDir>
     <AdminTargetDir>@ApplicationsDirX64@/mbMediathek</AdminTargetDir>

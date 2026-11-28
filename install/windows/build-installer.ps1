@@ -46,7 +46,17 @@ $BuildDir = Join-Path $Root "build-windows"
 $OutputDir = Join-Path $Root "install\Output"
 
 function Step($text) { Write-Host "`n==> $text" -ForegroundColor Cyan }
-function Fail($text) { Write-Host "FEHLER / ERROR: $text" -ForegroundColor Red; exit 1 }
+function Fail($text) {
+    if ($DeployOnly) {
+        # Called from the Qt Creator build: a failed installer must not fail the program build.
+        Write-Host "WARNUNG / WARNING: Installer nicht erstellt / installer not created: $text" -ForegroundColor Yellow
+        exit 0
+    }
+    Write-Host "FEHLER / ERROR: $text" -ForegroundColor Red
+    exit 1
+}
+# Any unexpected PowerShell error goes through Fail as well (warning only in -DeployOnly mode).
+trap { Fail $_ }
 function Run($exe, [string[]]$arguments) {
     Write-Host "   $exe $($arguments -join ' ')"
     & $exe @arguments
