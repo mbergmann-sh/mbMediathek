@@ -44,45 +44,45 @@ FilmsTab::FilmsTab(AppContext *ctx, QWidget *parent) : QWidget(parent), m_ctx(ct
     m_thema->completer()->setFilterMode(Qt::MatchContains);
     m_thema->completer()->setCaseSensitivity(Qt::CaseInsensitive);
     m_search = new QLineEdit;
-    m_search->setPlaceholderText(QStringLiteral("Suchen … (Komma = oder, #: = regulärer Ausdruck)"));
+    m_search->setPlaceholderText(tr("Search … (comma = or, #: = regular expression)"));
     m_search->setClearButtonEnabled(true);
     m_searchIn = new QComboBox;
-    m_searchIn->addItems({QStringLiteral("Thema/Titel"), QStringLiteral("Titel"), QStringLiteral("Thema"),
-                          QStringLiteral("Thema/Titel/Beschreibung")});
+    m_searchIn->addItems({tr("Topic/title"), tr("Title"), tr("Topic"),
+                          tr("Topic/title/description")});
     auto *reset = new QToolButton;
-    reset->setText(QStringLiteral("Filter zurücksetzen"));
+    reset->setText(tr("Reset filter"));
     connect(reset, &QToolButton::clicked, this, &FilmsTab::resetFilter);
 
     m_minDur = new QSpinBox;
     m_minDur->setRange(0, 600);
-    m_minDur->setSuffix(QStringLiteral(" min"));
+    m_minDur->setSuffix(tr(" min"));
     m_minDur->setSpecialValueText(QStringLiteral("–"));
     m_maxDur = new QSpinBox;
     m_maxDur->setRange(0, 600);
-    m_maxDur->setSuffix(QStringLiteral(" min"));
+    m_maxDur->setSuffix(tr(" min"));
     m_maxDur->setSpecialValueText(QStringLiteral("∞"));
     m_days = new QSpinBox;
     m_days->setRange(0, 3650);
-    m_days->setSuffix(QStringLiteral(" Tage"));
-    m_days->setSpecialValueText(QStringLiteral("alle"));
+    m_days->setSuffix(tr(" days"));
+    m_days->setSpecialValueText(tr("all"));
 
     auto cb = [](const QString &t) { return new QCheckBox(t); };
-    m_onlyNew = cb(QStringLiteral("Nur neue"));
-    m_onlyHd = cb(QStringLiteral("Nur HD"));
-    m_onlySub = cb(QStringLiteral("Nur mit Untertitel"));
-    m_onlyBookmarks = cb(QStringLiteral("Nur gemerkte"));
-    m_hideSeen = cb(QStringLiteral("Gesehene ausblenden"));
-    m_hideAbos = cb(QStringLiteral("Abos ausblenden"));
-    m_hideTrailer = cb(QStringLiteral("Keine Trailer/Teaser"));
-    m_hideAd = cb(QStringLiteral("Keine Hörfassungen"));
-    m_hideSign = cb(QStringLiteral("Keine Gebärdensprache"));
-    m_onlyLive = cb(QStringLiteral("Nur Livestreams"));
-    m_hideLive = cb(QStringLiteral("Keine Livestreams"));
+    m_onlyNew = cb(tr("New only"));
+    m_onlyHd = cb(tr("HD only"));
+    m_onlySub = cb(tr("With subtitles only"));
+    m_onlyBookmarks = cb(tr("Bookmarked only"));
+    m_hideSeen = cb(tr("Hide watched"));
+    m_hideAbos = cb(tr("Hide subscriptions"));
+    m_hideTrailer = cb(tr("No trailers/teasers"));
+    m_hideAd = cb(tr("No audio description"));
+    m_hideSign = cb(tr("No sign language"));
+    m_onlyLive = cb(tr("Livestreams only"));
+    m_hideLive = cb(tr("No livestreams"));
 
     auto *grid = new QGridLayout;
-    grid->addWidget(new QLabel(QStringLiteral("Sender:")), 0, 0);
+    grid->addWidget(new QLabel(tr("Channel:")), 0, 0);
     grid->addWidget(m_sender, 0, 1);
-    grid->addWidget(new QLabel(QStringLiteral("Thema:")), 0, 2);
+    grid->addWidget(new QLabel(tr("Topic:")), 0, 2);
     grid->addWidget(m_thema, 0, 3);
     grid->addWidget(m_search, 0, 4);
     grid->addWidget(m_searchIn, 0, 5);
@@ -91,12 +91,12 @@ FilmsTab::FilmsTab(AppContext *ctx, QWidget *parent) : QWidget(parent), m_ctx(ct
     grid->setColumnStretch(4, 3);
 
     auto *row2 = new QHBoxLayout;
-    row2->addWidget(new QLabel(QStringLiteral("Dauer von")));
+    row2->addWidget(new QLabel(tr("Duration from")));
     row2->addWidget(m_minDur);
-    row2->addWidget(new QLabel(QStringLiteral("bis")));
+    row2->addWidget(new QLabel(tr("to")));
     row2->addWidget(m_maxDur);
     row2->addSpacing(12);
-    row2->addWidget(new QLabel(QStringLiteral("Zeitraum:")));
+    row2->addWidget(new QLabel(tr("Period:")));
     row2->addWidget(m_days);
     row2->addSpacing(12);
     for (QCheckBox *c : {m_onlyNew, m_onlyHd, m_onlySub, m_onlyBookmarks, m_hideSeen, m_hideAbos})
@@ -214,7 +214,7 @@ void FilmsTab::reloadFilterLists()
     const QString sender = m_sender->currentText();
     const QString thema = m_thema->currentText();
     m_sender->clear();
-    m_sender->addItem(QStringLiteral("alle"));
+    m_sender->addItem(tr("all"));
     m_sender->addItems(m_ctx->store.senders());
     const int si = m_sender->findText(sender);
     m_sender->setCurrentIndex(si > 0 ? si : 0);
@@ -279,19 +279,19 @@ void FilmsTab::updateDescription()
     if (!f.dateString().isEmpty())
         facts << f.dateString() + QLatin1Char(' ') + f.timeString();
     if (f.durationSecs > 0)
-        facts << QStringLiteral("%1 min").arg(f.durationSecs / 60);
+        facts << tr("%1 min").arg(f.durationSecs / 60);
     if (f.sizeMb > 0)
         facts << QStringLiteral("%1 MB").arg(f.sizeMb);
     if (!f.geo.isEmpty())
-        facts << QStringLiteral("Geo: %1").arg(f.geo);
+        facts << tr("Geo: %1").arg(f.geo);
     if (f.hasHd())
         facts << QStringLiteral("HD");
     if (f.hasSubtitle())
-        facts << QStringLiteral("Untertitel");
+        facts << tr("Subtitles");
     html += facts.join(QStringLiteral(" · ")).toHtmlEscaped();
     html += QStringLiteral("<p>%1</p>").arg(f.descriptionText().toHtmlEscaped().replace(QLatin1Char('\n'), QStringLiteral("<br>")));
     if (!f.website.isEmpty())
-        html += QStringLiteral("<a href=\"%1\">Website öffnen</a>").arg(f.website.toHtmlEscaped());
+        html += tr("<a href=\"%1\">Open website</a>").arg(f.website.toHtmlEscaped());
     m_info->setHtml(html);
 }
 
@@ -302,10 +302,10 @@ void FilmsTab::playSelected()
         return;
     QString err;
     if (!m_ctx->play(m_ctx->store.at(fi), m_ctx->settings.resolution, &err))
-        QMessageBox::warning(this, QStringLiteral("Abspielen"),
-                             err + QStringLiteral("\n\nDas Abspielprogramm kann in den Einstellungen festgelegt werden."));
+        QMessageBox::warning(this, tr("Play"),
+                             err + tr("\n\nThe player can be configured in the settings."));
     else
-        emit statusMessage(QStringLiteral("Abspielen: %1").arg(m_ctx->store.at(fi).title));
+        emit statusMessage(tr("Playing: %1").arg(m_ctx->store.at(fi).title));
 }
 
 void FilmsTab::downloadSelected()
@@ -314,8 +314,8 @@ void FilmsTab::downloadSelected()
     for (int fi : selectedFilms())
         if (m_ctx->download(m_ctx->store.at(fi), m_ctx->settings.resolution) > 0)
             ++n;
-    emit statusMessage(n > 0 ? QStringLiteral("%1 Download(s) angelegt").arg(n)
-                             : QStringLiteral("Download existiert bereits"));
+    emit statusMessage(n > 0 ? tr("%1 download(s) created").arg(n)
+                             : tr("Download already exists"));
 }
 
 void FilmsTab::bookmarkSelected()
@@ -357,9 +357,9 @@ void FilmsTab::createBlacklistFromCurrent()
         return;
     const Film &f = m_ctx->store.at(fi);
     QMenu menu;
-    QAction *thema = menu.addAction(QStringLiteral("Thema „%1“ (%2) ausblenden").arg(f.thema, f.sender));
-    QAction *title = menu.addAction(QStringLiteral("Titel „%1“ ausblenden").arg(f.title.left(60)));
-    QAction *sender = menu.addAction(QStringLiteral("Sender „%1“ ausblenden").arg(f.sender));
+    QAction *thema = menu.addAction(tr("Hide topic “%1” (%2)").arg(f.thema, f.sender));
+    QAction *title = menu.addAction(tr("Hide title “%1”").arg(f.title.left(60)));
+    QAction *sender = menu.addAction(tr("Hide channel “%1”").arg(f.sender));
     QAction *chosen = menu.exec(QCursor::pos());
     BlacklistRule r;
     if (chosen == thema) {
@@ -375,7 +375,7 @@ void FilmsTab::createBlacklistFromCurrent()
         return;
     }
     m_ctx->blacklist.add(r);
-    emit statusMessage(QStringLiteral("Blacklist-Eintrag angelegt"));
+    emit statusMessage(tr("Blacklist entry created"));
 }
 
 void FilmsTab::showContextMenu(const QPoint &pos)
@@ -386,53 +386,54 @@ void FilmsTab::showContextMenu(const QPoint &pos)
     const int fi = m_model->filmIndex(idx.row());
     const Film &f = m_ctx->store.at(fi);
     QMenu menu(this);
-    menu.addAction(QStringLiteral("Abspielen"), this, &FilmsTab::playSelected);
-    QMenu *playIn = menu.addMenu(QStringLiteral("Abspielen in …"));
+    menu.addAction(tr("Play"), this, &FilmsTab::playSelected);
+    QMenu *playIn = menu.addMenu(tr("Play in …"));
     const struct { const char *label; Resolution r; } res[] = {
-        {"hoher Qualität (HD)", Resolution::High}, {"normaler Qualität", Resolution::Normal}, {"niedriger Qualität", Resolution::Low}};
+        {QT_TR_NOOP("high quality (HD)"), Resolution::High}, {QT_TR_NOOP("normal quality"), Resolution::Normal},
+        {QT_TR_NOOP("low quality"), Resolution::Low}};
     for (const auto &r : res) {
         Resolution rr = r.r;
-        playIn->addAction(QString::fromUtf8(r.label), this, [this, fi, rr] {
+        playIn->addAction(tr(r.label), this, [this, fi, rr] {
             QString err;
             if (!m_ctx->play(m_ctx->store.at(fi), rr, &err))
-                QMessageBox::warning(this, QStringLiteral("Abspielen"), err);
+                QMessageBox::warning(this, tr("Play"), err);
         });
     }
-    menu.addAction(QStringLiteral("Speichern"), this, &FilmsTab::downloadSelected);
-    QMenu *saveIn = menu.addMenu(QStringLiteral("Speichern in …"));
+    menu.addAction(tr("Save"), this, &FilmsTab::downloadSelected);
+    QMenu *saveIn = menu.addMenu(tr("Save in …"));
     for (const auto &r : res) {
         Resolution rr = r.r;
-        saveIn->addAction(QString::fromUtf8(r.label), this, [this, fi, rr] { m_ctx->download(m_ctx->store.at(fi), rr); });
+        saveIn->addAction(tr(r.label), this, [this, fi, rr] { m_ctx->download(m_ctx->store.at(fi), rr); });
     }
     menu.addSeparator();
-    menu.addAction(m_ctx->bookmarks.contains(f.url) ? QStringLiteral("Aus Merkliste entfernen")
-                                                    : QStringLiteral("Film merken"),
+    menu.addAction(m_ctx->bookmarks.contains(f.url) ? tr("Remove from bookmarks")
+                                                    : tr("Bookmark film"),
                    this, &FilmsTab::bookmarkSelected);
     if (m_ctx->seen.contains(f.url))
-        menu.addAction(QStringLiteral("Als ungesehen markieren"), this, [this] { markSeen(false); });
+        menu.addAction(tr("Mark as unwatched"), this, [this] { markSeen(false); });
     else
-        menu.addAction(QStringLiteral("Als gesehen markieren"), this, [this] { markSeen(true); });
+        menu.addAction(tr("Mark as watched"), this, [this] { markSeen(true); });
     menu.addSeparator();
-    menu.addAction(QStringLiteral("Abo aus Film anlegen …"), this, &FilmsTab::createAboFromCurrent);
-    menu.addAction(QStringLiteral("Blacklist-Eintrag anlegen …"), this, &FilmsTab::createBlacklistFromCurrent);
+    menu.addAction(tr("Create subscription from film …"), this, &FilmsTab::createAboFromCurrent);
+    menu.addAction(tr("Create blacklist entry …"), this, &FilmsTab::createBlacklistFromCurrent);
     menu.addSeparator();
-    QMenu *filter = menu.addMenu(QStringLiteral("Filtern nach"));
-    filter->addAction(QStringLiteral("Sender „%1“").arg(f.sender), this, [this, f] {
+    QMenu *filter = menu.addMenu(tr("Filter by"));
+    filter->addAction(tr("Channel “%1”").arg(f.sender), this, [this, f] {
         m_sender->setCurrentText(f.sender);
     });
-    filter->addAction(QStringLiteral("Thema „%1“").arg(f.thema), this, [this, f] {
+    filter->addAction(tr("Topic “%1”").arg(f.thema), this, [this, f] {
         m_sender->setCurrentText(f.sender);
         m_thema->setCurrentText(f.thema);
     });
-    QMenu *copy = menu.addMenu(QStringLiteral("URL kopieren"));
-    copy->addAction(QStringLiteral("Film-URL (HD)"), this, [f] { QApplication::clipboard()->setText(f.urlFor(Resolution::High)); });
-    copy->addAction(QStringLiteral("Film-URL (normal)"), this, [f] { QApplication::clipboard()->setText(f.url); });
-    copy->addAction(QStringLiteral("Film-URL (niedrig)"), this, [f] { QApplication::clipboard()->setText(f.urlFor(Resolution::Low)); });
+    QMenu *copy = menu.addMenu(tr("Copy URL"));
+    copy->addAction(tr("Film URL (HD)"), this, [f] { QApplication::clipboard()->setText(f.urlFor(Resolution::High)); });
+    copy->addAction(tr("Film URL (normal)"), this, [f] { QApplication::clipboard()->setText(f.url); });
+    copy->addAction(tr("Film URL (low)"), this, [f] { QApplication::clipboard()->setText(f.urlFor(Resolution::Low)); });
     if (f.hasSubtitle())
-        copy->addAction(QStringLiteral("Untertitel-URL"), this, [f] { QApplication::clipboard()->setText(f.urlSubtitle); });
+        copy->addAction(tr("Subtitle URL"), this, [f] { QApplication::clipboard()->setText(f.urlSubtitle); });
     if (!f.website.isEmpty()) {
-        copy->addAction(QStringLiteral("Website-URL"), this, [f] { QApplication::clipboard()->setText(f.website); });
-        menu.addAction(QStringLiteral("Website öffnen"), this, [f] { QDesktopServices::openUrl(QUrl(f.website)); });
+        copy->addAction(tr("Website URL"), this, [f] { QApplication::clipboard()->setText(f.website); });
+        menu.addAction(tr("Open website"), this, [f] { QDesktopServices::openUrl(QUrl(f.website)); });
     }
     menu.exec(m_table->viewport()->mapToGlobal(pos));
 }

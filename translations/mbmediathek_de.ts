@@ -1,0 +1,1665 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TS version="2.1" language="de" sourcelanguage="en">
+<context>
+    <name>AboDialog</name>
+    <message>
+        <location filename="../src/app/abodialog.cpp" line="+22" />
+        <source>Edit subscription</source>
+        <translation>Abo bearbeiten</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Subscription is active</source>
+        <translation>Abo ist aktiv</translation>
+    </message>
+    <message>
+        <location line="+26" />
+        <source>Separate terms with commas, #: for regular expressions</source>
+        <translation>Begriffe mit Komma trennen, #: für reguläre Ausdrücke</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source> min</source>
+        <translation> min</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>any</source>
+        <translation>egal</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Minimum duration</source>
+        <translation>Mindestdauer</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Maximum duration</source>
+        <translation>Höchstdauer</translation>
+    </message>
+    <message>
+        <location line="+7" />
+        <source>empty = name of the subscription</source>
+        <translation>leer = Name des Abos</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Target folder</source>
+        <translation>Zielordner</translation>
+    </message>
+    <message>
+        <location line="+7" />
+        <source>Do not start downloads automatically</source>
+        <translation>Downloads nicht automatisch starten</translation>
+    </message>
+    <message>
+        <location line="+6" />
+        <source>Name:</source>
+        <translation>Name:</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Channel:</source>
+        <translation>Sender:</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Topic (exact):</source>
+        <translation>Thema (exakt):</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Title contains:</source>
+        <translation>Titel enthält:</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Topic or title contains:</source>
+        <translation>Thema oder Titel enthält:</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Anywhere (incl. description):</source>
+        <translation>Irgendwo (inkl. Beschreibung):</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Duration:</source>
+        <translation>Dauer:</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Subfolder/target:</source>
+        <translation>Unterordner/Ziel:</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Matches:</source>
+        <translation>Treffer:</translation>
+    </message>
+    <message>
+        <location line="+6" />
+        <source>Please enter at least a channel, topic, title or search term.</source>
+        <translation>Bitte mindestens Sender, Thema, Titel oder einen Suchbegriff angeben.</translation>
+    </message>
+    <message>
+        <location line="+48" />
+        <source>Enter at least one criterion</source>
+        <translation>Mindestens ein Kriterium angeben</translation>
+    </message>
+    <message>
+        <location line="+10" />
+        <source>%1 films in the current film list</source>
+        <translation>%1 Filme in der aktuellen Filmliste</translation>
+    </message>
+</context>
+<context>
+    <name>AbosTab</name>
+    <message>
+        <location filename="../src/app/listtabs.cpp" line="+55" />
+        <source>Active</source>
+        <translation>Aktiv</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Name</source>
+        <translation>Name</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Channel</source>
+        <translation>Sender</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Topic</source>
+        <translation>Thema</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Title</source>
+        <translation>Titel</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Topic/title</source>
+        <translation>Thema/Titel</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Anywhere</source>
+        <translation>Irgendwo</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Duration</source>
+        <translation>Dauer</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Target</source>
+        <translation>Ziel</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Last download</source>
+        <translation>Letzter Download</translation>
+    </message>
+    <message>
+        <location line="+6" />
+        <source>New subscription …</source>
+        <translation>Neues Abo …</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>Edit …</source>
+        <translation>Bearbeiten …</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Delete</source>
+        <translation>Löschen</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>Delete subscription</source>
+        <translation>Abo löschen</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Delete subscription “%1”?</source>
+        <translation>Abo „%1“ löschen?</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>On/Off</source>
+        <translation>Ein/Aus</translation>
+    </message>
+    <message>
+        <location line="+9" />
+        <source>Search subscriptions now</source>
+        <translation>Abos jetzt suchen</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>%1 new subscription downloads created</source>
+        <translation>%1 neue Abo-Downloads angelegt</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Clear subscription history</source>
+        <translation>Abo-Historie leeren</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Subscription history</source>
+        <translation>Abo-Historie</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Delete the list of already downloaded subscription films (%1 entries)?</source>
+        <translation>Die Liste der bereits geladenen Abo-Filme (%1 Einträge) löschen?</translation>
+    </message>
+    <message>
+        <location line="+38" />
+        <source> min</source>
+        <translation> min</translation>
+    </message>
+</context>
+<context>
+    <name>BlacklistDialog</name>
+    <message>
+        <location line="+145" />
+        <source>Blacklist</source>
+        <translation>Blacklist</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Active</source>
+        <translation>Aktiv</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Channel</source>
+        <translation>Sender</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Topic</source>
+        <translation>Thema</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Title</source>
+        <translation>Titel</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Topic/title</source>
+        <translation>Thema/Titel</translation>
+    </message>
+    <message>
+        <location line="+9" />
+        <source>Use blacklist</source>
+        <translation>Blacklist verwenden</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Use as whitelist (show matching films only)</source>
+        <translation>Als Whitelist verwenden (nur passende Filme anzeigen)</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Also apply to subscriptions</source>
+        <translation>Auch für Abos verwenden</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Hide films dated in the future</source>
+        <translation>Filme mit Datum in der Zukunft ausblenden</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source> min</source>
+        <translation> min</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>off</source>
+        <translation>aus</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>New rule</source>
+        <translation>Neue Regel</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>Delete rule</source>
+        <translation>Regel löschen</translation>
+    </message>
+    <message>
+        <location line="+12" />
+        <source>Films shorter than:</source>
+        <translation>Filme kürzer als:</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Channel and topic must match exactly (empty = all). Title and topic/title: separate terms with commas, “#:” starts a regular expression. Double-click to edit.</source>
+        <translation>Sender und Thema müssen exakt passen (leer = alle). Titel und Thema/Titel: Begriffe mit Komma trennen, „#:“ leitet einen regulären Ausdruck ein. Doppelklick zum Bearbeiten.</translation>
+    </message>
+    <message>
+        <location line="+35" />
+        <source>%1 rules</source>
+        <translation>%1 Regeln</translation>
+    </message>
+</context>
+<context>
+    <name>BookmarksTab</name>
+    <message>
+        <location line="-208" />
+        <source>Channel</source>
+        <translation>Sender</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Topic</source>
+        <translation>Thema</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Title</source>
+        <translation>Titel</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Date</source>
+        <translation>Datum</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Duration</source>
+        <translation>Dauer</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Bookmarked on</source>
+        <translation>Gemerkt am</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Available</source>
+        <translation>Verfügbar</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <location line="+115" />
+        <source>Note</source>
+        <translation>Notiz</translation>
+    </message>
+    <message>
+        <location line="-108" />
+        <location line="+74" />
+        <source>Play</source>
+        <translation>Abspielen</translation>
+    </message>
+    <message>
+        <location line="-73" />
+        <source>Save</source>
+        <translation>Speichern</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Note …</source>
+        <translation>Notiz …</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Remove</source>
+        <translation>Entfernen</translation>
+    </message>
+    <message>
+        <location line="+8" />
+        <source>Remove unavailable</source>
+        <translation>Nicht mehr verfügbare entfernen</translation>
+    </message>
+    <message>
+        <location line="+35" />
+        <source>%1 min</source>
+        <translation>%1 min</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>yes</source>
+        <translation>ja</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>no</source>
+        <translation>nein</translation>
+    </message>
+    <message>
+        <location line="+51" />
+        <source>%1 download(s) created</source>
+        <translation>%1 Download(s) angelegt</translation>
+    </message>
+    <message>
+        <location line="+9" />
+        <source>Note on the film:</source>
+        <translation>Notiz zum Film:</translation>
+    </message>
+</context>
+<context>
+    <name>DownloadItem</name>
+    <message>
+        <location filename="../src/core/downloadmanager.cpp" line="+44" />
+        <source>Waiting</source>
+        <translation>Wartet</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Running</source>
+        <translation>Läuft</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Finished</source>
+        <translation>Fertig</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Error</source>
+        <translation>Fehler</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Stopped</source>
+        <translation>Gestoppt</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Not started</source>
+        <translation>Nicht gestartet</translation>
+    </message>
+</context>
+<context>
+    <name>DownloadManager</name>
+    <message>
+        <location line="+246" />
+        <source>Cannot create target folder</source>
+        <translation>Zielordner kann nicht angelegt werden</translation>
+    </message>
+    <message>
+        <location line="+27" />
+        <source>Cannot write %1</source>
+        <translation>Kann %1 nicht schreiben</translation>
+    </message>
+    <message>
+        <location line="+52" />
+        <location line="+148" />
+        <source>Stopped</source>
+        <translation>Gestoppt</translation>
+    </message>
+    <message>
+        <location line="-135" />
+        <source>Renaming failed</source>
+        <translation>Umbenennen fehlgeschlagen</translation>
+    </message>
+    <message>
+        <location line="+125" />
+        <source>“%1” could not be started (is ffmpeg installed?)</source>
+        <translation>„%1“ konnte nicht gestartet werden (ffmpeg installiert?)</translation>
+    </message>
+    <message>
+        <location line="+14" />
+        <source>ffmpeg exited with code %1</source>
+        <translation>ffmpeg beendet mit Code %1</translation>
+    </message>
+    <message>
+        <location line="+50" />
+        <source>Channel:     %1
+</source>
+        <translation>Sender:      %1
+</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Topic:       %1
+</source>
+        <translation>Thema:       %1
+</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Title:       %1
+</source>
+        <translation>Titel:       %1
+</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Date:        %1
+Time:        %2
+</source>
+        <translation>Datum:       %1
+Zeit:        %2
+</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Duration:    %1 min
+</source>
+        <translation>Dauer:       %1 min
+</translation>
+    </message>
+</context>
+<context>
+    <name>DownloadTableModel</name>
+    <message>
+        <location filename="../src/app/downloadstab.cpp" line="+81" />
+        <source>No.</source>
+        <translation>Nr</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Subscription</source>
+        <translation>Abo</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Channel</source>
+        <translation>Sender</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Topic</source>
+        <translation>Thema</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Title</source>
+        <translation>Titel</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Status</source>
+        <translation>Status</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Progress</source>
+        <translation>Fortschritt</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Size</source>
+        <translation>Größe</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Speed</source>
+        <translation>Geschwindigkeit</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Remaining</source>
+        <translation>Restzeit</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>File</source>
+        <translation>Datei</translation>
+    </message>
+    <message>
+        <location line="+36" />
+        <source>%1 min</source>
+        <translation>%1 min</translation>
+    </message>
+</context>
+<context>
+    <name>DownloadsTab</name>
+    <message>
+        <location line="+27" />
+        <location line="+60" />
+        <source>Start</source>
+        <translation>Starten</translation>
+    </message>
+    <message>
+        <location line="-59" />
+        <location line="+60" />
+        <source>Stop</source>
+        <translation>Stoppen</translation>
+    </message>
+    <message>
+        <location line="-59" />
+        <location line="+60" />
+        <source>Remove</source>
+        <translation>Entfernen</translation>
+    </message>
+    <message>
+        <location line="-58" />
+        <source>Start all</source>
+        <translation>Alle starten</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Stop all</source>
+        <translation>Alle stoppen</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Remove finished</source>
+        <translation>Fertige entfernen</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Play film</source>
+        <translation>Film abspielen</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <location line="+56" />
+        <source>Open folder</source>
+        <translation>Ordner öffnen</translation>
+    </message>
+    <message>
+        <location line="-22" />
+        <location line="+21" />
+        <source>Play</source>
+        <translation>Abspielen</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Copy URL</source>
+        <translation>URL kopieren</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Show error message</source>
+        <translation>Fehlermeldung anzeigen</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Download</source>
+        <translation>Download</translation>
+    </message>
+    <message>
+        <location line="+8" />
+        <source>%1 downloads · %2 running · %3 waiting</source>
+        <translation>%1 Downloads · %2 laufen · %3 warten</translation>
+    </message>
+</context>
+<context>
+    <name>FilmListLoader</name>
+    <message>
+        <location filename="../src/core/filmlistloader.cpp" line="+70" />
+        <source>Unknown error</source>
+        <translation>Unbekannter Fehler</translation>
+    </message>
+    <message>
+        <location line="+62" />
+        <source>Cannot open file: %1</source>
+        <translation>Datei kann nicht geöffnet werden: %1</translation>
+    </message>
+    <message>
+        <location line="+11" />
+        <source>cancelled</source>
+        <translation>abgebrochen</translation>
+    </message>
+    <message>
+        <location line="+37" />
+        <source>No saved film list available</source>
+        <translation>Keine gespeicherte Filmliste vorhanden</translation>
+    </message>
+    <message>
+        <location line="+46" />
+        <source>Downloading film list …</source>
+        <translation>Filmliste wird heruntergeladen …</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Cannot write %1</source>
+        <translation>Kann %1 nicht schreiben</translation>
+    </message>
+    <message>
+        <location line="+16" />
+        <source>Downloading film list (%1 MB) …</source>
+        <translation>Filmliste wird heruntergeladen (%1 MB) …</translation>
+    </message>
+    <message>
+        <location line="+16" />
+        <source>Download failed: %1</source>
+        <translation>Download fehlgeschlagen: %1</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>Cannot rename %1</source>
+        <translation>Kann %1 nicht umbenennen</translation>
+    </message>
+    <message>
+        <location line="+11" />
+        <location line="+17" />
+        <source>Reading film list …</source>
+        <translation>Filmliste wird gelesen …</translation>
+    </message>
+    <message>
+        <location line="+13" />
+        <source>Film list could not be read: %1</source>
+        <translation>Filmliste konnte nicht gelesen werden: %1</translation>
+    </message>
+    <message>
+        <location line="+10" />
+        <source>Diff list with %1 films merged</source>
+        <translation>Diff-Liste mit %1 Filmen eingearbeitet</translation>
+    </message>
+    <message>
+        <location line="+11" />
+        <source>%1 films loaded</source>
+        <translation>%1 Filme geladen</translation>
+    </message>
+</context>
+<context>
+    <name>FilmListParser</name>
+    <message>
+        <location filename="../src/core/filmlistparser.cpp" line="+149" />
+        <source>Film list incomplete</source>
+        <translation>Filmliste unvollständig</translation>
+    </message>
+    <message>
+        <location line="+38" />
+        <source>Unexpected end of string</source>
+        <translation>Unerwartetes Ende in Zeichenkette</translation>
+    </message>
+    <message>
+        <location line="+18" />
+        <location line="+4" />
+        <source>Invalid \u sequence</source>
+        <translation>Ungültige \u-Sequenz</translation>
+    </message>
+    <message>
+        <location line="+39" />
+        <source>Invalid character in film list</source>
+        <translation>Ungültiges Zeichen in Filmliste</translation>
+    </message>
+    <message>
+        <location line="+34" />
+        <source>Unexpected closing bracket</source>
+        <translation>Unerwartete schließende Klammer</translation>
+    </message>
+</context>
+<context>
+    <name>FilmTableModel</name>
+    <message>
+        <location filename="../src/app/filmtablemodel.cpp" line="+30" />
+        <source>No.</source>
+        <translation>Nr</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Channel</source>
+        <translation>Sender</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Topic</source>
+        <translation>Thema</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Title</source>
+        <translation>Titel</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Date</source>
+        <translation>Datum</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Time</source>
+        <translation>Zeit</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Duration</source>
+        <translation>Dauer</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Size [MB]</source>
+        <translation>Größe [MB]</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <location line="+23" />
+        <source>Sub</source>
+        <translation>UT</translation>
+    </message>
+    <message>
+        <location line="-22" />
+        <source>Geo</source>
+        <translation>Geo</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Subscription</source>
+        <translation>Abo</translation>
+    </message>
+</context>
+<context>
+    <name>FilmsTab</name>
+    <message>
+        <location filename="../src/app/filmstab.cpp" line="+47" />
+        <source>Search … (comma = or, #: = regular expression)</source>
+        <translation>Suchen … (Komma = oder, #: = regulärer Ausdruck)</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Topic/title</source>
+        <translation>Thema/Titel</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Title</source>
+        <translation>Titel</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Topic</source>
+        <translation>Thema</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Topic/title/description</source>
+        <translation>Thema/Titel/Beschreibung</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Reset filter</source>
+        <translation>Filter zurücksetzen</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <location line="+4" />
+        <source> min</source>
+        <translation> min</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source> days</source>
+        <translation> Tage</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <location line="+150" />
+        <source>all</source>
+        <translation>alle</translation>
+    </message>
+    <message>
+        <location line="-147" />
+        <source>New only</source>
+        <translation>Nur neue</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>HD only</source>
+        <translation>Nur HD</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>With subtitles only</source>
+        <translation>Nur mit Untertitel</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Bookmarked only</source>
+        <translation>Nur gemerkte</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Hide watched</source>
+        <translation>Gesehene ausblenden</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Hide subscriptions</source>
+        <translation>Abos ausblenden</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>No trailers/teasers</source>
+        <translation>Keine Trailer/Teaser</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>No audio description</source>
+        <translation>Keine Hörfassungen</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>No sign language</source>
+        <translation>Keine Gebärdensprache</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Livestreams only</source>
+        <translation>Nur Livestreams</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>No livestreams</source>
+        <translation>Keine Livestreams</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Channel:</source>
+        <translation>Sender:</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Topic:</source>
+        <translation>Thema:</translation>
+    </message>
+    <message>
+        <location line="+9" />
+        <source>Duration from</source>
+        <translation>Dauer von</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>to</source>
+        <translation>bis</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Period:</source>
+        <translation>Zeitraum:</translation>
+    </message>
+    <message>
+        <location line="+183" />
+        <source>%1 min</source>
+        <translation>%1 min</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>Geo: %1</source>
+        <translation>Geo: %1</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>Subtitles</source>
+        <translation>Untertitel</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>&lt;a href="%1"&gt;Open website&lt;/a&gt;</source>
+        <translation>&lt;a href="%1"&gt;Website öffnen&lt;/a&gt;</translation>
+    </message>
+    <message>
+        <location line="+11" />
+        <location line="+84" />
+        <location line="+10" />
+        <source>Play</source>
+        <translation>Abspielen</translation>
+    </message>
+    <message>
+        <location line="-93" />
+        <source>
+
+The player can be configured in the settings.</source>
+        <translation>
+
+Das Abspielprogramm kann in den Einstellungen festgelegt werden.</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Playing: %1</source>
+        <translation>Abspielen: %1</translation>
+    </message>
+    <message>
+        <location line="+9" />
+        <source>%1 download(s) created</source>
+        <translation>%1 Download(s) angelegt</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Download already exists</source>
+        <translation>Download existiert bereits</translation>
+    </message>
+    <message>
+        <location line="+42" />
+        <source>Hide topic “%1” (%2)</source>
+        <translation>Thema „%1“ (%2) ausblenden</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Hide title “%1”</source>
+        <translation>Titel „%1“ ausblenden</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Hide channel “%1”</source>
+        <translation>Sender „%1“ ausblenden</translation>
+    </message>
+    <message>
+        <location line="+16" />
+        <source>Blacklist entry created</source>
+        <translation>Blacklist-Eintrag angelegt</translation>
+    </message>
+    <message>
+        <location line="+12" />
+        <source>Play in …</source>
+        <translation>Abspielen in …</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>high quality (HD)</source>
+        <translation>hoher Qualität (HD)</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>normal quality</source>
+        <translation>normaler Qualität</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>low quality</source>
+        <translation>niedriger Qualität</translation>
+    </message>
+    <message>
+        <location line="+9" />
+        <source>Save</source>
+        <translation>Speichern</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Save in …</source>
+        <translation>Speichern in …</translation>
+    </message>
+    <message>
+        <location line="+6" />
+        <source>Remove from bookmarks</source>
+        <translation>Aus Merkliste entfernen</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Bookmark film</source>
+        <translation>Film merken</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Mark as unwatched</source>
+        <translation>Als ungesehen markieren</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Mark as watched</source>
+        <translation>Als gesehen markieren</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Create subscription from film …</source>
+        <translation>Abo aus Film anlegen …</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Create blacklist entry …</source>
+        <translation>Blacklist-Eintrag anlegen …</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Filter by</source>
+        <translation>Filtern nach</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Channel “%1”</source>
+        <translation>Sender „%1“</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Topic “%1”</source>
+        <translation>Thema „%1“</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>Copy URL</source>
+        <translation>URL kopieren</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Film URL (HD)</source>
+        <translation>Film-URL (HD)</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Film URL (normal)</source>
+        <translation>Film-URL (normal)</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Film URL (low)</source>
+        <translation>Film-URL (niedrig)</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Subtitle URL</source>
+        <translation>Untertitel-URL</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Website URL</source>
+        <translation>Website-URL</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Open website</source>
+        <translation>Website öffnen</translation>
+    </message>
+</context>
+<context>
+    <name>MainWindow</name>
+    <message>
+        <location filename="../src/app/mainwindow.cpp" line="+38" />
+        <source>Films</source>
+        <translation>Filme</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Downloads</source>
+        <translation>Downloads</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Subscriptions</source>
+        <translation>Abos</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Bookmarks</source>
+        <translation>Merkliste</translation>
+    </message>
+    <message>
+        <location line="+10" />
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <location line="+33" />
+        <source>Download finished: %1</source>
+        <translation>Download fertig: %1</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Download failed: %1</source>
+        <translation>Download fehlgeschlagen: %1</translation>
+    </message>
+    <message>
+        <location line="+18" />
+        <location line="+138" />
+        <source>Load film list</source>
+        <translation>Filmliste laden</translation>
+    </message>
+    <message>
+        <location line="-135" />
+        <source>Reload complete film list</source>
+        <translation>Komplette Filmliste neu laden</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Load film list from file/URL …</source>
+        <translation>Filmliste aus Datei/URL laden …</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Settings …</source>
+        <translation>Einstellungen …</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <location line="+214" />
+        <source>Quit</source>
+        <translation>Beenden</translation>
+    </message>
+    <message>
+        <location line="-210" />
+        <source>Play</source>
+        <translation>Abspielen</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Save</source>
+        <translation>Speichern</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Bookmark</source>
+        <translation>Merken</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Mark as watched</source>
+        <translation>Als gesehen markieren</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Mark as unwatched</source>
+        <translation>Als ungesehen markieren</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Search</source>
+        <translation>Suchen</translation>
+    </message>
+    <message>
+        <location line="+6" />
+        <source>Create subscription from film …</source>
+        <translation>Abo aus Film anlegen …</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Blacklist entry from film …</source>
+        <translation>Blacklist-Eintrag aus Film …</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Edit blacklist …</source>
+        <translation>Blacklist bearbeiten …</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Clear watched history</source>
+        <translation>Gesehen-Historie löschen</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>History</source>
+        <translation>Historie</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Delete all %1 entries of the watched history?</source>
+        <translation>Alle %1 Einträge der Gesehen-Historie löschen?</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>Search subscriptions</source>
+        <translation>Abos suchen</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>%1 new subscription downloads created</source>
+        <translation>%1 neue Abo-Downloads angelegt</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>Start all downloads</source>
+        <translation>Alle Downloads starten</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Stop all downloads</source>
+        <translation>Alle Downloads stoppen</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Open download folder</source>
+        <translation>Downloadordner öffnen</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <location line="+148" />
+        <source>About mbMediathek</source>
+        <translation>Über mbMediathek</translation>
+    </message>
+    <message>
+        <location line="-146" />
+        <source>Open data folder</source>
+        <translation>Datenordner öffnen</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>&amp;File</source>
+        <translation>&amp;Datei</translation>
+    </message>
+    <message>
+        <location line="+9" />
+        <source>F&amp;ilms</source>
+        <translation>&amp;Filme</translation>
+    </message>
+    <message>
+        <location line="+13" />
+        <source>D&amp;ownloads</source>
+        <translation>D&amp;ownloads</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>&amp;Subscriptions</source>
+        <translation>&amp;Abos</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>&amp;Help</source>
+        <translation>&amp;Hilfe</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Tools</source>
+        <translation>Werkzeuge</translation>
+    </message>
+    <message>
+        <location line="+23" />
+        <source>No film list yet – press F5 to download it.</source>
+        <translation>Noch keine Filmliste vorhanden – F5 lädt sie herunter.</translation>
+    </message>
+    <message>
+        <location line="+17" />
+        <source>Where should the film list be loaded from?</source>
+        <translation>Woher soll die Filmliste geladen werden?</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>File …</source>
+        <translation>Datei …</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>URL …</source>
+        <translation>URL …</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <location line="+3" />
+        <location line="+13" />
+        <source>Film list</source>
+        <translation>Filmliste</translation>
+    </message>
+    <message>
+        <location line="-15" />
+        <source>Film lists (*.xz *.json);;All files (*)</source>
+        <translation>Filmlisten (*.xz *.json);;Alle Dateien (*)</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>URL:</source>
+        <translation>URL:</translation>
+    </message>
+    <message>
+        <location line="+18" />
+        <source>%1 — %2 new subscription downloads</source>
+        <translation>%1 — %2 neue Abo-Downloads</translation>
+    </message>
+    <message>
+        <location line="+11" />
+        <source>%1 minutes</source>
+        <translation>%1 Minuten</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>%1 hours</source>
+        <translation>%1 Stunden</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>%1 days</source>
+        <translation>%1 Tagen</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Film list from %1 (%2 ago)</source>
+        <translation>Filmliste vom %1 (vor %2)</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>No film list</source>
+        <translation>Keine Filmliste</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>%1 of %2 films</source>
+        <translation>%1 von %2 Filmen</translation>
+    </message>
+    <message>
+        <location line="+13" />
+        <source>Language</source>
+        <translation>Sprache</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>The new language will be used after restarting mbMediathek.</source>
+        <translation>Die neue Sprache wird nach einem Neustart von mbMediathek verwendet.</translation>
+    </message>
+    <message>
+        <location line="+12" />
+        <source>&lt;h3&gt;mbMediathek %1&lt;/h3&gt;&lt;p&gt;Searches the media libraries of public broadcasters based on the MediathekView film list, plays films and downloads them.&lt;/p&gt;&lt;p&gt;Qt %2 · License: GPL-3.0-or-later&lt;/p&gt;&lt;p&gt;The film list is provided by the &lt;a href="https://mediathekview.de"&gt;MediathekView&lt;/a&gt; project.&lt;/p&gt;</source>
+        <translation>&lt;h3&gt;mbMediathek %1&lt;/h3&gt;&lt;p&gt;Durchsucht die Mediatheken öffentlich-rechtlicher Sender auf Basis der Filmliste von MediathekView, spielt Filme ab und lädt sie herunter.&lt;/p&gt;&lt;p&gt;Qt %2 · Lizenz: GPL-3.0-or-later&lt;/p&gt;&lt;p&gt;Die Filmliste stammt vom Projekt &lt;a href="https://mediathekview.de"&gt;MediathekView&lt;/a&gt;.&lt;/p&gt;</translation>
+    </message>
+    <message>
+        <location line="+13" />
+        <source>%1 downloads are still running. Quit anyway?</source>
+        <translation>Es laufen noch %1 Downloads. Trotzdem beenden?</translation>
+    </message>
+</context>
+<context>
+    <name>Programs</name>
+    <message>
+        <location filename="../src/core/programs.cpp" line="+46" />
+        <source>No player configured</source>
+        <translation>Kein Abspielprogramm konfiguriert</translation>
+    </message>
+    <message>
+        <location line="+11" />
+        <source>Program “%1” could not be started</source>
+        <translation>Programm „%1“ konnte nicht gestartet werden</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsDialog</name>
+    <message>
+        <location filename="../src/app/settingsdialog.cpp" line="+58" />
+        <source>Settings</source>
+        <translation>Einstellungen</translation>
+    </message>
+    <message>
+        <location line="+8" />
+        <source>System language</source>
+        <translation>Systemsprache</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>Language:</source>
+        <translation>Sprache:</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>&lt;i&gt;A change of language takes effect after restarting the program.&lt;/i&gt;</source>
+        <translation>&lt;i&gt;Eine geänderte Sprache wird nach einem Neustart des Programms verwendet.&lt;/i&gt;</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>General</source>
+        <translation>Allgemein</translation>
+    </message>
+    <message>
+        <location line="+7" />
+        <source>Update film list automatically at startup (if older than 3 hours)</source>
+        <translation>Filmliste beim Start automatisch aktualisieren (älter als 3 Stunden)</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source> days</source>
+        <translation> Tage</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>all</source>
+        <translation>alle</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Load trailers/teasers/previews</source>
+        <translation>Trailer/Teaser/Vorschau laden</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Load audio description versions</source>
+        <translation>Hörfassungen/Audiodeskription laden</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Load sign language films</source>
+        <translation>Filme in Gebärdensprache laden</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Load livestreams</source>
+        <translation>Livestreams laden</translation>
+    </message>
+    <message>
+        <location line="+13" />
+        <source>Film list (full):</source>
+        <translation>Filmliste (komplett):</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Film list (diff):</source>
+        <translation>Filmliste (Diff):</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Only films of the last:</source>
+        <translation>Nur Filme der letzten:</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>Load channels:</source>
+        <translation>Sender laden:</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>&lt;i&gt;Changes to the load options take effect the next time the film list is loaded.&lt;/i&gt;</source>
+        <translation>&lt;i&gt;Änderungen an den Ladeoptionen wirken beim nächsten Laden der Filmliste.&lt;/i&gt;</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Film list</source>
+        <translation>Filmliste</translation>
+    </message>
+    <message>
+        <location line="+11" />
+        <source>low</source>
+        <translation>niedrig</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>normal</source>
+        <translation>normal</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>high (HD)</source>
+        <translation>hoch (HD)</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Play with:</source>
+        <translation>Abspielen mit:</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>ffmpeg arguments:</source>
+        <translation>ffmpeg-Parameter:</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Preferred quality:</source>
+        <translation>Bevorzugte Qualität:</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Placeholders: &lt;b&gt;%f&lt;/b&gt; film URL, &lt;b&gt;**&lt;/b&gt; target file, &lt;b&gt;%a&lt;/b&gt; target folder, &lt;b&gt;%b&lt;/b&gt; file name, &lt;b&gt;%w&lt;/b&gt; website.&lt;br&gt;ffmpeg is used for HLS streams (.m3u8); all other films are downloaded directly.</source>
+        <translation>Platzhalter: &lt;b&gt;%f&lt;/b&gt; Film-URL, &lt;b&gt;**&lt;/b&gt; Zieldatei, &lt;b&gt;%a&lt;/b&gt; Zielordner, &lt;b&gt;%b&lt;/b&gt; Dateiname, &lt;b&gt;%w&lt;/b&gt; Website.&lt;br&gt;ffmpeg wird für HLS-Streams (.m3u8) verwendet, alle anderen Filme werden direkt geladen.</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>Programs</source>
+        <translation>Programme</translation>
+    </message>
+    <message>
+        <location line="+9" />
+        <source>Limit field length to</source>
+        <translation>Länge der Felder begrenzen auf</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source> characters</source>
+        <translation> Zeichen</translation>
+    </message>
+    <message>
+        <location line="+6" />
+        <source> kB/s</source>
+        <translation> kB/s</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>unlimited</source>
+        <translation>unbegrenzt</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Download subtitles (TTML is additionally converted to SRT)</source>
+        <translation>Untertitel mitladen (TTML wird zusätzlich in SRT umgewandelt)</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Save info file (.txt) with description</source>
+        <translation>Infodatei (.txt) mit Beschreibung speichern</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Save subscription downloads in their own subfolder</source>
+        <translation>Abo-Downloads in eigenen Unterordner speichern</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Target folder:</source>
+        <translation>Zielordner:</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>File name:</source>
+        <translation>Dateiname:</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>%t topic, %T title, %s channel, %N original name, %D date, %d time, %H today, %h now, %1 day, %2 month, %3 year, %4 hour, %5 minute, %6 second, %q quality, %S suffix, %Z hash, %z hash.suffix, %i timestamp</source>
+        <translation>%t Thema, %T Titel, %s Sender, %N Originalname, %D Datum, %d Zeit, %H heute, %h jetzt, %1 Tag, %2 Monat, %3 Jahr, %4 Stunde, %5 Minute, %6 Sekunde, %q Qualität, %S Endung, %Z Hash, %z Hash.Endung, %i Zeitstempel</translation>
+    </message>
+    <message>
+        <location line="+6" />
+        <source>Parallel downloads:</source>
+        <translation>Gleichzeitige Downloads:</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Bandwidth:</source>
+        <translation>Bandbreite:</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>Downloads</source>
+        <translation>Downloads</translation>
+    </message>
+    <message>
+        <location line="+7" />
+        <source>Search subscriptions automatically after loading the film list</source>
+        <translation>Nach dem Laden der Filmliste automatisch nach Abos suchen</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Start subscription downloads immediately</source>
+        <translation>Abo-Downloads sofort starten</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Subscriptions</source>
+        <translation>Abos</translation>
+    </message>
+</context>
+<context>
+    <name>XzDecoder</name>
+    <message>
+        <location filename="../src/core/xzdecoder.cpp" line="+14" />
+        <source>lzma init failed (%1)</source>
+        <translation>lzma init failed (%1)</translation>
+    </message>
+    <message>
+        <location line="+36" />
+        <source>XZ data stream incomplete</source>
+        <translation>XZ-Datenstrom unvollständig</translation>
+    </message>
+    <message>
+        <location line="+15" />
+        <source>cancelled</source>
+        <translation>abgebrochen</translation>
+    </message>
+    <message>
+        <location line="+8" />
+        <source>XZ error (%1)</source>
+        <translation>XZ-Fehler (%1)</translation>
+    </message>
+</context>
+<context>
+    <name>main</name>
+    <message>
+        <location filename="../src/app/main.cpp" line="+68" />
+        <source>Search, play and download from broadcaster media libraries</source>
+        <translation>Mediatheken durchsuchen, abspielen und herunterladen</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>User interface language (de or en).</source>
+        <translation>Sprache der Oberfläche (de oder en).</translation>
+    </message>
+</context>
+</TS>

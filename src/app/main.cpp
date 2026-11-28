@@ -4,19 +4,72 @@
 
 #include <QApplication>
 #include <QCommandLineParser>
+#include <QDir>
+#include <QLibraryInfo>
+#include <QLocale>
+#include <QSettings>
 #include <QTimer>
+#include <QTranslator>
+
+#ifndef MBM_VERSION
+#define MBM_VERSION "0.1.0"
+#endif
+
+// Installs the UI translation. Source strings are English; German comes from
+// the embedded mbmediathek_de.qm. Qt's own dialogs use the qtbase catalogue.
+static void installTranslations(QApplication &app, const QString &option)
+{
+    QString lang = option;
+    if (lang.isEmpty())
+        lang = QSettings().value(QStringLiteral("general/language")).toString();
+    if (lang.isEmpty())
+        lang = QLocale::system().name().section(QLatin1Char('_'), 0, 0);
+    if (lang != QLatin1String("de")) {
+        QLocale::setDefault(QLocale(QLocale::English, QLocale::UnitedStates));
+        return;
+    }
+    QLocale::setDefault(QLocale(QLocale::German, QLocale::Germany));
+
+    auto *appTr = new QTranslator(&app);
+    if (appTr->load(QStringLiteral(":/i18n/mbmediathek_de.qm")))
+        app.installTranslator(appTr);
+
+    auto *qtTr = new QTranslator(&app);
+    const QStringList dirs = {QLibraryInfo::path(QLibraryInfo::TranslationsPath),
+                              QCoreApplication::applicationDirPath() + QStringLiteral("/translations"),
+                              QCoreApplication::applicationDirPath() + QStringLiteral("/../share/mbmediathek/translations")};
+    for (const QString &d : dirs) {
+        if (qtTr->load(QStringLiteral("qtbase_de"), d)) {
+            app.installTranslator(qtTr);
+            break;
+        }
+    }
+}
 
 int main(int argc, char *argv[])
 {
     QApplication app(argc, argv);
     QApplication::setApplicationName(QStringLiteral("mbMediathek"));
     QApplication::setOrganizationName(QStringLiteral("mbMediathek"));
-    QApplication::setApplicationVersion(QStringLiteral("0.1"));
+    QApplication::setApplicationVersion(QStringLiteral(MBM_VERSION));
+
+    // Peek at --lang before the parser runs so that --help is translated too.
+    QString langOption;
+    const QStringList args = QCoreApplication::arguments();
+    for (int i = 1; i < args.size(); ++i) {
+        if (args.at(i) == QLatin1String("--lang") && i + 1 < args.size())
+            langOption = args.at(i + 1);
+        else if (args.at(i).startsWith(QLatin1String("--lang=")))
+            langOption = args.at(i).mid(7);
+    }
+    installTranslations(app, langOption);
 
     QCommandLineParser parser;
-    parser.setApplicationDescription(QStringLiteral("Mediatheken durchsuchen, abspielen und herunterladen"));
+    parser.setApplicationDescription(QCoreApplication::translate("main", "Search, play and download from broadcaster media libraries"));
     parser.addHelpOption();
     parser.addVersionOption();
+    parser.addOption({QStringLiteral("lang"), QCoreApplication::translate("main", "User interface language (de or en)."),
+                      QStringLiteral("language")});
     parser.process(app);
 
     AppContext ctx;

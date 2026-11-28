@@ -9,6 +9,9 @@
 
 struct AppSettings
 {
+    // General
+    QString language;  // "" = system, "de", "en"
+
     // Film list
     QString filmListUrl = QStringLiteral("https://liste.mediathekview.de/Filmliste-akt.xz");
     QString filmListDiffUrl = QStringLiteral("https://liste.mediathekview.de/Filmliste-diff.xz");

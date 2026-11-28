@@ -25,6 +25,8 @@ bool looksLikeXz(const QByteArray &head)
 
 class StreamParser
 {
+    Q_DECLARE_TR_FUNCTIONS(FilmListLoader)
+
 public:
     explicit StreamParser(const FilmListLoadOptions &opts, FilmListParseResult &res)
         : m_res(res), m_parser(opts, [&res](Film &&f) { res.films.push_back(std::move(f)); })
@@ -65,7 +67,7 @@ public:
     {
         if (m_res.error.isEmpty())
             m_res.error = !m_parser.errorString().isEmpty() ? m_parser.errorString()
-                        : m_decoder ? m_decoder->errorString() : QStringLiteral("Unbekannter Fehler");
+                        : m_decoder ? m_decoder->errorString() : tr("Unknown error");
         return false;
     }
 
@@ -127,7 +129,7 @@ FilmListParseResult FilmListLoader::parseFile(const QString &path, const FilmLis
     FilmListParseResult res;
     QFile f(path);
     if (!f.open(QIODevice::ReadOnly)) {
-        res.error = QStringLiteral("Datei kann nicht geöffnet werden: %1").arg(path);
+        res.error = tr("Cannot open file: %1").arg(path);
         return res;
     }
     const qint64 size = f.size();
@@ -138,7 +140,7 @@ FilmListParseResult FilmListLoader::parseFile(const QString &path, const FilmLis
     int lastPct = -1;
     for (;;) {
         if (cancel && cancel->load()) {
-            res.error = QStringLiteral("abgebrochen");
+            res.error = tr("cancelled");
             res.films.clear();
             return res;
         }
@@ -175,7 +177,7 @@ void FilmListLoader::loadCached(const FilmListLoadOptions &opts)
     if (m_busy)
         return;
     if (!QFileInfo::exists(cacheFullPath())) {
-        emit finished(false, QStringLiteral("Keine gespeicherte Filmliste vorhanden"));
+        emit finished(false, tr("No saved film list available"));
         return;
     }
     m_busy = true;
@@ -221,10 +223,10 @@ void FilmListLoader::cancel()
 
 void FilmListLoader::download(const QString &url, const QString &target, Mode mode)
 {
-    emit progress(QStringLiteral("Filmliste wird heruntergeladen …"), 0);
+    emit progress(tr("Downloading film list …"), 0);
     m_file = std::make_unique<QFile>(target + QStringLiteral(".part"));
     if (!m_file->open(QIODevice::WriteOnly | QIODevice::Truncate)) {
-        done(false, QStringLiteral("Kann %1 nicht schreiben").arg(m_file->fileName()));
+        done(false, tr("Cannot write %1").arg(m_file->fileName()));
         return;
     }
     QNetworkRequest req{QUrl(url)};
@@ -240,7 +242,7 @@ void FilmListLoader::download(const QString &url, const QString &target, Mode mo
     });
     connect(m_reply, &QNetworkReply::downloadProgress, this, [this](qint64 rec, qint64 total) {
         const int pct = total > 0 ? int(rec * 100 / total) : 0;
-        emit progress(QStringLiteral("Filmliste wird heruntergeladen (%1 MB) …").arg(rec / (1024 * 1024)), pct);
+        emit progress(tr("Downloading film list (%1 MB) …").arg(rec / (1024 * 1024)), pct);
     });
     connect(m_reply, &QNetworkReply::finished, this, [this, target, mode] {
         QNetworkReply *r = m_reply;
@@ -256,12 +258,12 @@ void FilmListLoader::download(const QString &url, const QString &target, Mode mo
                 download(m_fullUrl, cacheFullPath(), Mode::Full);
                 return;
             }
-            done(false, QStringLiteral("Download fehlgeschlagen: %1").arg(r->errorString()));
+            done(false, tr("Download failed: %1").arg(r->errorString()));
             return;
         }
         QFile::remove(target);
         if (!QFile::rename(partName, target)) {
-            done(false, QStringLiteral("Kann %1 nicht umbenennen").arg(partName));
+            done(false, tr("Cannot rename %1").arg(partName));
             return;
         }
         if (mode == Mode::Full)
@@ -272,7 +274,7 @@ void FilmListLoader::download(const QString &url, const QString &target, Mode mo
 
 void FilmListLoader::parseAsync(const QString &path, Mode mode, bool deleteAfter)
 {
-    emit progress(QStringLiteral("Filmliste wird gelesen …"), 0);
+    emit progress(tr("Reading film list …"), 0);
     m_cancel = std::make_shared<std::atomic_bool>(false);
     auto cancel = m_cancel;
     const FilmListLoadOptions opts = m_opts;
@@ -289,7 +291,7 @@ void FilmListLoader::parseAsync(const QString &path, Mode mode, bool deleteAfter
         return parseFile(path, opts, [self](int pct) {
             if (self)
                 QMetaObject::invokeMethod(self, [self, pct] {
-                    if (self) emit self->progress(QStringLiteral("Filmliste wird gelesen …"), pct);
+                    if (self) emit self->progress(tr("Reading film list …"), pct);
                 }, Qt::QueuedConnection);
         }, cancel.get());
     }));
@@ -302,7 +304,7 @@ void FilmListLoader::applyResult(FilmListParseResult &&res, Mode mode)
             download(m_fullUrl, cacheFullPath(), Mode::Full);
             return;
         }
-        done(false, QStringLiteral("Filmliste konnte nicht gelesen werden: %1").arg(res.error));
+        done(false, tr("Film list could not be read: %1").arg(res.error));
         return;
     }
     const int count = int(res.films.size());
@@ -312,7 +314,7 @@ void FilmListLoader::applyResult(FilmListParseResult &&res, Mode mode)
             return;
         }
         m_store->mergeDiff(std::move(res.films), res.meta);
-        done(true, QStringLiteral("Diff-Liste mit %1 Filmen eingearbeitet").arg(count));
+        done(true, tr("Diff list with %1 films merged").arg(count));
         return;
     }
     m_store->replace(std::move(res.films), res.meta);
@@ -323,7 +325,7 @@ void FilmListLoader::applyResult(FilmListParseResult &&res, Mode mode)
         if (diff.ok && diff.meta.created > m_store->meta().created && !diff.films.isEmpty())
             m_store->mergeDiff(std::move(diff.films), diff.meta);
     }
-    done(true, QStringLiteral("%1 Filme geladen").arg(m_store->size()));
+    done(true, tr("%1 films loaded").arg(m_store->size()));
 }
 
 void FilmListLoader::done(bool ok, const QString &msg)

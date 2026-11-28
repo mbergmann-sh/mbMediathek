@@ -35,10 +35,10 @@ MainWindow::MainWindow(AppContext *ctx, QWidget *parent) : QMainWindow(parent), 
     m_downloads = new DownloadsTab(ctx);
     m_abos = new AbosTab(ctx);
     m_bookmarks = new BookmarksTab(ctx);
-    m_tabs->addTab(m_films, QStringLiteral("Filme"));
-    m_tabs->addTab(m_downloads, QStringLiteral("Downloads"));
-    m_tabs->addTab(m_abos, QStringLiteral("Abos"));
-    m_tabs->addTab(m_bookmarks, QStringLiteral("Merkliste"));
+    m_tabs->addTab(m_films, tr("Films"));
+    m_tabs->addTab(m_downloads, tr("Downloads"));
+    m_tabs->addTab(m_abos, tr("Subscriptions"));
+    m_tabs->addTab(m_bookmarks, tr("Bookmarks"));
     setCentralWidget(m_tabs);
 
     m_listInfo = new QLabel;
@@ -48,7 +48,7 @@ MainWindow::MainWindow(AppContext *ctx, QWidget *parent) : QMainWindow(parent), 
     m_progress->setRange(0, 100);
     m_progress->hide();
     m_cancel = new QToolButton;
-    m_cancel->setText(QStringLiteral("Abbrechen"));
+    m_cancel->setText(tr("Cancel"));
     m_cancel->hide();
     connect(m_cancel, &QToolButton::clicked, &ctx->loader, &FilmListLoader::cancel);
     statusBar()->addWidget(m_countInfo);
@@ -81,7 +81,7 @@ MainWindow::MainWindow(AppContext *ctx, QWidget *parent) : QMainWindow(parent), 
         if (row < 0)
             return;
         const DownloadItem &it = m_ctx->downloads.at(row);
-        statusBar()->showMessage((ok ? QStringLiteral("Download fertig: %1") : QStringLiteral("Download fehlgeschlagen: %1"))
+        statusBar()->showMessage((ok ? tr("Download finished: %1") : tr("Download failed: %1"))
                                      .arg(it.title), 8000);
     });
 
@@ -99,75 +99,75 @@ MainWindow::MainWindow(AppContext *ctx, QWidget *parent) : QMainWindow(parent), 
 void MainWindow::createActions()
 {
     QStyle *st = style();
-    auto *aLoad = new QAction(st->standardIcon(QStyle::SP_BrowserReload), QStringLiteral("Filmliste laden"), this);
+    auto *aLoad = new QAction(st->standardIcon(QStyle::SP_BrowserReload), tr("Load film list"), this);
     aLoad->setShortcut(QKeySequence(Qt::Key_F5));
     connect(aLoad, &QAction::triggered, this, [this] { updateFilmList(false); });
-    auto *aLoadFull = new QAction(QStringLiteral("Komplette Filmliste neu laden"), this);
+    auto *aLoadFull = new QAction(tr("Reload complete film list"), this);
     connect(aLoadFull, &QAction::triggered, this, [this] { updateFilmList(true); });
-    auto *aLoadFrom = new QAction(QStringLiteral("Filmliste aus Datei/URL laden …"), this);
+    auto *aLoadFrom = new QAction(tr("Load film list from file/URL …"), this);
     connect(aLoadFrom, &QAction::triggered, this, &MainWindow::loadFromFileOrUrl);
-    auto *aSettings = new QAction(QStringLiteral("Einstellungen …"), this);
+    auto *aSettings = new QAction(tr("Settings …"), this);
     aSettings->setShortcut(QKeySequence::Preferences);
     connect(aSettings, &QAction::triggered, this, &MainWindow::openSettings);
-    auto *aQuit = new QAction(QStringLiteral("Beenden"), this);
+    auto *aQuit = new QAction(tr("Quit"), this);
     aQuit->setShortcut(QKeySequence::Quit);
     connect(aQuit, &QAction::triggered, this, &QWidget::close);
 
-    auto *aPlay = new QAction(st->standardIcon(QStyle::SP_MediaPlay), QStringLiteral("Abspielen"), this);
+    auto *aPlay = new QAction(st->standardIcon(QStyle::SP_MediaPlay), tr("Play"), this);
     aPlay->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_P));
     connect(aPlay, &QAction::triggered, m_films, &FilmsTab::playSelected);
-    auto *aSave = new QAction(st->standardIcon(QStyle::SP_ArrowDown), QStringLiteral("Speichern"), this);
+    auto *aSave = new QAction(st->standardIcon(QStyle::SP_ArrowDown), tr("Save"), this);
     aSave->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_D));
     connect(aSave, &QAction::triggered, m_films, &FilmsTab::downloadSelected);
-    auto *aBookmark = new QAction(st->standardIcon(QStyle::SP_DialogYesButton), QStringLiteral("Merken"), this);
+    auto *aBookmark = new QAction(st->standardIcon(QStyle::SP_DialogYesButton), tr("Bookmark"), this);
     aBookmark->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_B));
     connect(aBookmark, &QAction::triggered, m_films, &FilmsTab::bookmarkSelected);
-    auto *aSeen = new QAction(QStringLiteral("Als gesehen markieren"), this);
+    auto *aSeen = new QAction(tr("Mark as watched"), this);
     aSeen->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_G));
     connect(aSeen, &QAction::triggered, m_films, [this] { m_films->markSeen(true); });
-    auto *aUnseen = new QAction(QStringLiteral("Als ungesehen markieren"), this);
+    auto *aUnseen = new QAction(tr("Mark as unwatched"), this);
     connect(aUnseen, &QAction::triggered, m_films, [this] { m_films->markSeen(false); });
-    auto *aSearch = new QAction(QStringLiteral("Suchen"), this);
+    auto *aSearch = new QAction(tr("Search"), this);
     aSearch->setShortcut(QKeySequence::Find);
     connect(aSearch, &QAction::triggered, this, [this] {
         m_tabs->setCurrentWidget(m_films);
         m_films->focusSearch();
     });
-    auto *aAbo = new QAction(QStringLiteral("Abo aus Film anlegen …"), this);
+    auto *aAbo = new QAction(tr("Create subscription from film …"), this);
     connect(aAbo, &QAction::triggered, m_films, &FilmsTab::createAboFromCurrent);
-    auto *aBl = new QAction(QStringLiteral("Blacklist-Eintrag aus Film …"), this);
+    auto *aBl = new QAction(tr("Blacklist entry from film …"), this);
     connect(aBl, &QAction::triggered, m_films, &FilmsTab::createBlacklistFromCurrent);
-    auto *aBlacklist = new QAction(QStringLiteral("Blacklist bearbeiten …"), this);
+    auto *aBlacklist = new QAction(tr("Edit blacklist …"), this);
     connect(aBlacklist, &QAction::triggered, this, &MainWindow::openBlacklist);
-    auto *aClearSeen = new QAction(QStringLiteral("Gesehen-Historie löschen"), this);
+    auto *aClearSeen = new QAction(tr("Clear watched history"), this);
     connect(aClearSeen, &QAction::triggered, this, [this] {
-        if (QMessageBox::question(this, QStringLiteral("Historie"), QStringLiteral("Alle %1 Einträge der Gesehen-Historie löschen?")
+        if (QMessageBox::question(this, tr("History"), tr("Delete all %1 entries of the watched history?")
                                                                      .arg(m_ctx->seen.size())) == QMessageBox::Yes)
             m_ctx->seen.clear();
     });
 
-    auto *aSearchAbos = new QAction(st->standardIcon(QStyle::SP_FileDialogContentsView), QStringLiteral("Abos suchen"), this);
+    auto *aSearchAbos = new QAction(st->standardIcon(QStyle::SP_FileDialogContentsView), tr("Search subscriptions"), this);
     connect(aSearchAbos, &QAction::triggered, this, [this] {
         const int n = m_ctx->searchAbos();
-        statusBar()->showMessage(QStringLiteral("%1 neue Abo-Downloads angelegt").arg(n), 8000);
+        statusBar()->showMessage(tr("%1 new subscription downloads created").arg(n), 8000);
         if (n > 0)
             m_tabs->setCurrentWidget(m_downloads);
     });
-    auto *aStartAll = new QAction(QStringLiteral("Alle Downloads starten"), this);
+    auto *aStartAll = new QAction(tr("Start all downloads"), this);
     connect(aStartAll, &QAction::triggered, &m_ctx->downloads, &DownloadManager::startAll);
-    auto *aStopAll = new QAction(QStringLiteral("Alle Downloads stoppen"), this);
+    auto *aStopAll = new QAction(tr("Stop all downloads"), this);
     connect(aStopAll, &QAction::triggered, &m_ctx->downloads, &DownloadManager::stopAll);
-    auto *aOpenDir = new QAction(QStringLiteral("Downloadordner öffnen"), this);
+    auto *aOpenDir = new QAction(tr("Open download folder"), this);
     connect(aOpenDir, &QAction::triggered, this, [this] {
         QDesktopServices::openUrl(QUrl::fromLocalFile(m_ctx->settings.downloadDir));
     });
 
-    auto *aAbout = new QAction(QStringLiteral("Über mbMediathek"), this);
+    auto *aAbout = new QAction(tr("About mbMediathek"), this);
     connect(aAbout, &QAction::triggered, this, &MainWindow::showAbout);
-    auto *aDataDir = new QAction(QStringLiteral("Datenordner öffnen"), this);
+    auto *aDataDir = new QAction(tr("Open data folder"), this);
     connect(aDataDir, &QAction::triggered, this, [] { QDesktopServices::openUrl(QUrl::fromLocalFile(AppSettings::dataDir())); });
 
-    QMenu *mFile = menuBar()->addMenu(QStringLiteral("&Datei"));
+    QMenu *mFile = menuBar()->addMenu(tr("&File"));
     mFile->addAction(aLoad);
     mFile->addAction(aLoadFull);
     mFile->addAction(aLoadFrom);
@@ -176,7 +176,7 @@ void MainWindow::createActions()
     mFile->addAction(aDataDir);
     mFile->addSeparator();
     mFile->addAction(aQuit);
-    QMenu *mFilms = menuBar()->addMenu(QStringLiteral("&Filme"));
+    QMenu *mFilms = menuBar()->addMenu(tr("F&ilms"));
     mFilms->addAction(aSearch);
     mFilms->addAction(aPlay);
     mFilms->addAction(aSave);
@@ -189,16 +189,16 @@ void MainWindow::createActions()
     mFilms->addAction(aBlacklist);
     mFilms->addSeparator();
     mFilms->addAction(aClearSeen);
-    QMenu *mDl = menuBar()->addMenu(QStringLiteral("D&ownloads"));
+    QMenu *mDl = menuBar()->addMenu(tr("D&ownloads"));
     mDl->addAction(aStartAll);
     mDl->addAction(aStopAll);
     mDl->addAction(aOpenDir);
-    QMenu *mAbos = menuBar()->addMenu(QStringLiteral("&Abos"));
+    QMenu *mAbos = menuBar()->addMenu(tr("&Subscriptions"));
     mAbos->addAction(aSearchAbos);
-    QMenu *mHelp = menuBar()->addMenu(QStringLiteral("&Hilfe"));
+    QMenu *mHelp = menuBar()->addMenu(tr("&Help"));
     mHelp->addAction(aAbout);
 
-    QToolBar *tb = addToolBar(QStringLiteral("Werkzeuge"));
+    QToolBar *tb = addToolBar(tr("Tools"));
     tb->setObjectName(QStringLiteral("mainToolbar"));
     tb->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
     tb->addAction(aLoad);
@@ -221,7 +221,7 @@ void MainWindow::start()
         if (m_ctx->settings.autoUpdateOnStart)
             updateFilmList(true);
         else
-            statusBar()->showMessage(QStringLiteral("Noch keine Filmliste vorhanden – F5 lädt sie herunter."));
+            statusBar()->showMessage(tr("No film list yet – press F5 to download it."));
     }
 }
 
@@ -237,18 +237,18 @@ void MainWindow::loadFromFileOrUrl()
     if (m_ctx->loader.isBusy())
         return;
     QMessageBox box(this);
-    box.setWindowTitle(QStringLiteral("Filmliste laden"));
-    box.setText(QStringLiteral("Woher soll die Filmliste geladen werden?"));
-    QPushButton *file = box.addButton(QStringLiteral("Datei …"), QMessageBox::AcceptRole);
-    QPushButton *url = box.addButton(QStringLiteral("URL …"), QMessageBox::AcceptRole);
+    box.setWindowTitle(tr("Load film list"));
+    box.setText(tr("Where should the film list be loaded from?"));
+    QPushButton *file = box.addButton(tr("File …"), QMessageBox::AcceptRole);
+    QPushButton *url = box.addButton(tr("URL …"), QMessageBox::AcceptRole);
     box.addButton(QMessageBox::Cancel);
     box.exec();
     QString src;
     if (box.clickedButton() == file) {
-        src = QFileDialog::getOpenFileName(this, QStringLiteral("Filmliste"), QString(),
-                                           QStringLiteral("Filmlisten (*.xz *.json);;Alle Dateien (*)"));
+        src = QFileDialog::getOpenFileName(this, tr("Film list"), QString(),
+                                           tr("Film lists (*.xz *.json);;All files (*)"));
     } else if (box.clickedButton() == url) {
-        src = QInputDialog::getText(this, QStringLiteral("Filmliste"), QStringLiteral("URL:"), QLineEdit::Normal,
+        src = QInputDialog::getText(this, tr("Film list"), tr("URL:"), QLineEdit::Normal,
                                     m_ctx->settings.filmListUrl);
     }
     if (!src.trimmed().isEmpty())
@@ -261,12 +261,12 @@ void MainWindow::onLoadFinished(bool ok, const QString &message)
     m_startupPhase = false;
     statusBar()->showMessage(message, 8000);
     if (!ok && !startup)
-        QMessageBox::warning(this, QStringLiteral("Filmliste"), message);
+        QMessageBox::warning(this, tr("Film list"), message);
     updateStatus();
     if (ok && m_ctx->settings.searchAbosAfterLoad && m_ctx->abos.size() > 0) {
         const int n = m_ctx->searchAbos();
         if (n > 0)
-            statusBar()->showMessage(QStringLiteral("%1 — %2 neue Abo-Downloads").arg(message).arg(n), 8000);
+            statusBar()->showMessage(tr("%1 — %2 new subscription downloads").arg(message).arg(n), 8000);
     }
     if (startup && m_ctx->settings.autoUpdateOnStart && m_ctx->store.needsUpdate())
         QTimer::singleShot(500, this, [this] { updateFilmList(false); });
@@ -277,15 +277,15 @@ void MainWindow::updateStatus()
     const FilmListMeta &m = m_ctx->store.meta();
     if (m.isValid()) {
         const qint64 age = m.ageSeconds();
-        const QString ageText = age < 2 * 3600 ? QStringLiteral("%1 Minuten").arg(age / 60)
-                              : age < 2 * 86400 ? QStringLiteral("%1 Stunden").arg(age / 3600)
-                                                : QStringLiteral("%1 Tagen").arg(age / 86400);
-        m_listInfo->setText(QStringLiteral("Filmliste vom %1 (vor %2)")
+        const QString ageText = age < 2 * 3600 ? tr("%1 minutes").arg(age / 60)
+                              : age < 2 * 86400 ? tr("%1 hours").arg(age / 3600)
+                                                : tr("%1 days").arg(age / 86400);
+        m_listInfo->setText(tr("Film list from %1 (%2 ago)")
                                 .arg(m.created.toLocalTime().toString(QStringLiteral("dd.MM.yyyy, HH:mm")), ageText));
     } else {
-        m_listInfo->setText(QStringLiteral("Keine Filmliste"));
+        m_listInfo->setText(tr("No film list"));
     }
-    m_countInfo->setText(QStringLiteral("%1 von %2 Filmen").arg(QLocale().toString(m_films->visibleCount()),
+    m_countInfo->setText(tr("%1 of %2 films").arg(QLocale().toString(m_films->visibleCount()),
                                                                 QLocale().toString(m_ctx->store.size())));
 }
 
@@ -294,8 +294,12 @@ void MainWindow::openSettings()
     SettingsDialog dlg(m_ctx->settings, m_ctx->store.senders(), this);
     if (dlg.exec() != QDialog::Accepted)
         return;
+    const QString oldLanguage = m_ctx->settings.language;
     m_ctx->settings = dlg.result();
     m_ctx->settings.save();
+    if (m_ctx->settings.language != oldLanguage)
+        QMessageBox::information(this, tr("Language"),
+                                 tr("The new language will be used after restarting mbMediathek."));
 }
 
 void MainWindow::openBlacklist()
@@ -306,21 +310,21 @@ void MainWindow::openBlacklist()
 
 void MainWindow::showAbout()
 {
-    QMessageBox::about(this, QStringLiteral("Über mbMediathek"),
-                       QStringLiteral("<h3>mbMediathek 0.1</h3>"
-                                      "<p>Durchsucht die Mediatheken öffentlich-rechtlicher Sender auf Basis der "
-                                      "Filmliste von MediathekView, spielt Filme ab und lädt sie herunter.</p>"
-                                      "<p>Qt %1 · Lizenz: GPL-3.0-or-later</p>"
-                                      "<p>Die Filmliste stammt vom Projekt "
-                                      "<a href=\"https://mediathekview.de\">MediathekView</a>.</p>")
-                           .arg(QString::fromLatin1(qVersion())));
+    QMessageBox::about(this, tr("About mbMediathek"),
+                       tr("<h3>mbMediathek %1</h3>"
+                          "<p>Searches the media libraries of public broadcasters based on the "
+                          "MediathekView film list, plays films and downloads them.</p>"
+                          "<p>Qt %2 · License: GPL-3.0-or-later</p>"
+                          "<p>The film list is provided by the "
+                          "<a href=\"https://mediathekview.de\">MediathekView</a> project.</p>")
+                           .arg(QApplication::applicationVersion(), QString::fromLatin1(qVersion())));
 }
 
 void MainWindow::closeEvent(QCloseEvent *e)
 {
     if (m_ctx->downloads.runningCount() > 0) {
-        const auto r = QMessageBox::question(this, QStringLiteral("Beenden"),
-                                             QStringLiteral("Es laufen noch %1 Downloads. Trotzdem beenden?")
+        const auto r = QMessageBox::question(this, tr("Quit"),
+                                             tr("%1 downloads are still running. Quit anyway?")
                                                  .arg(m_ctx->downloads.runningCount()));
         if (r != QMessageBox::Yes) {
             e->ignore();

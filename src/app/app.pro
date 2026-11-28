@@ -1,7 +1,13 @@
 TEMPLATE = app
 TARGET = mbMediathek
 QT += widgets
-CONFIG += c++17
+CONFIG += c++17 lrelease embed_translations
+VERSION = 0.1.0
+DEFINES += MBM_VERSION=\\\"$$VERSION\\\"
+
+# UI translations (source language: English). Update with: lupdate src/app/app.pro
+TRANSLATIONS = $$PWD/../../translations/mbmediathek_de.ts
+QM_FILES_RESOURCE_PREFIX = /i18n
 DESTDIR = $$OUT_PWD/../../bin
 
 include(../core/core.pri)

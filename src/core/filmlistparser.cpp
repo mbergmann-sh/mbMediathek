@@ -146,7 +146,7 @@ bool FilmListParser::finish()
     if (!lexAll(true))
         return false;
     if (m_depth != 0) {
-        m_error = QStringLiteral("Filmliste unvollständig");
+        m_error = tr("Film list incomplete");
         return false;
     }
     return true;
@@ -184,7 +184,7 @@ bool FilmListParser::lexAll(bool final)
                 ++i;
             }
             if (!complete) {
-                if (final) { m_error = QStringLiteral("Unerwartetes Ende in Zeichenkette"); return false; }
+                if (final) { m_error = tr("Unexpected end of string"); return false; }
                 return true;
             }
             m_str.clear();
@@ -202,11 +202,11 @@ bool FilmListParser::lexAll(bool final)
                     case 'b': m_str += '\b'; break;
                     case 'f': m_str += '\f'; break;
                     case 'u': {
-                        if (k + 4 >= i + 1) { m_error = QStringLiteral("Ungültige \\u-Sequenz"); return false; }
+                        if (k + 4 >= i + 1) { m_error = tr("Invalid \\u sequence"); return false; }
                         uint cp = 0;
                         for (int h = 1; h <= 4; ++h) {
                             const int v = hexVal(b[k + h]);
-                            if (v < 0) { m_error = QStringLiteral("Ungültige \\u-Sequenz"); return false; }
+                            if (v < 0) { m_error = tr("Invalid \\u sequence"); return false; }
                             cp = cp * 16 + uint(v);
                         }
                         k += 4;
@@ -245,7 +245,7 @@ bool FilmListParser::lexAll(bool final)
                     break;
             }
             if (i == m_pos) {
-                m_error = QStringLiteral("Ungültiges Zeichen in Filmliste");
+                m_error = tr("Invalid character in film list");
                 return false;
             }
             if (i == n && !final)
@@ -279,7 +279,7 @@ bool FilmListParser::onToken(Tok t)
     case Tok::ObjEnd:
     case Tok::ArrEnd:
         if (m_depth <= 0) {
-            m_error = QStringLiteral("Unerwartete schließende Klammer");
+            m_error = tr("Unexpected closing bracket");
             return false;
         }
         if (t == Tok::ArrEnd && m_depth == 2)

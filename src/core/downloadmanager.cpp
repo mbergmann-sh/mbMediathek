@@ -41,11 +41,11 @@ QString DownloadItem::targetPath() const
 QString DownloadItem::stateText() const
 {
     switch (state) {
-    case State::Queued: return QStringLiteral("Wartet");
-    case State::Running: return QStringLiteral("Läuft");
-    case State::Finished: return QStringLiteral("Fertig");
-    case State::Failed: return QStringLiteral("Fehler");
-    case State::Stopped: return bytesDone > 0 ? QStringLiteral("Gestoppt") : QStringLiteral("Nicht gestartet");
+    case State::Queued: return tr("Waiting");
+    case State::Running: return tr("Running");
+    case State::Finished: return tr("Finished");
+    case State::Failed: return tr("Error");
+    case State::Stopped: return bytesDone > 0 ? tr("Stopped") : tr("Not started");
     }
     return QString();
 }
@@ -291,7 +291,7 @@ void DownloadManager::launch(DownloadItem &item)
 {
     if (!QDir().mkpath(item.targetDir)) {
         item.state = DownloadItem::State::Failed;
-        item.message = QStringLiteral("Zielordner kann nicht angelegt werden");
+        item.message = tr("Cannot create target folder");
         notify(item.id);
         return;
     }
@@ -318,7 +318,7 @@ void DownloadManager::launchDirect(DownloadItem &item, Job &job)
     job.offset = QFileInfo(part).size();
     if (!job.file->open(job.offset > 0 ? QIODevice::Append : QIODevice::WriteOnly)) {
         QTimer::singleShot(0, this, [this, id, part] {
-            finishJob(id, false, QStringLiteral("Kann %1 nicht schreiben").arg(part));
+            finishJob(id, false, tr("Cannot write %1").arg(part));
         });
         return;
     }
@@ -370,7 +370,7 @@ void DownloadManager::launchDirect(DownloadItem &item, Job &job)
         reply->deleteLater();
         j->file->close();
         if (stopped) {
-            finishJob(id, false, QStringLiteral("Gestoppt"));
+            finishJob(id, false, tr("Stopped"));
             return;
         }
         // 416 = range not satisfiable: the .part file is already complete
@@ -383,7 +383,7 @@ void DownloadManager::launchDirect(DownloadItem &item, Job &job)
         const QString target = it->targetPath();
         QFile::remove(target);
         if (!QFile::rename(j->file->fileName(), target)) {
-            finishJob(id, false, QStringLiteral("Umbenennen fehlgeschlagen"));
+            finishJob(id, false, tr("Renaming failed"));
             return;
         }
         finishJob(id, true, QString());
@@ -508,7 +508,7 @@ void DownloadManager::launchFfmpeg(DownloadItem &item, Job &job)
         if (e != QProcess::FailedToStart)
             return;
         proc->deleteLater();
-        finishJob(id, false, QStringLiteral("„%1“ konnte nicht gestartet werden (ffmpeg installiert?)").arg(program));
+        finishJob(id, false, tr("“%1” could not be started (is ffmpeg installed?)").arg(program));
     });
     connect(proc, &QProcess::finished, this, [this, id, proc](int code, QProcess::ExitStatus st) {
         Job *j = m_jobs.value(id);
@@ -518,11 +518,11 @@ void DownloadManager::launchFfmpeg(DownloadItem &item, Job &job)
         DownloadItem *it = find(id);
         if (j->userStopped) {
             QFile::remove(it->targetPath());
-            finishJob(id, false, QStringLiteral("Gestoppt"));
+            finishJob(id, false, tr("Stopped"));
         } else if (st == QProcess::NormalExit && code == 0) {
             finishJob(id, true, QString());
         } else {
-            finishJob(id, false, it->message.isEmpty() ? QStringLiteral("ffmpeg beendet mit Code %1").arg(code) : it->message);
+            finishJob(id, false, it->message.isEmpty() ? tr("ffmpeg exited with code %1").arg(code) : it->message);
         }
     });
     proc->start(program, args);
@@ -572,14 +572,14 @@ void DownloadManager::writeInfoFile(const DownloadItem &item)
         return;
     QString t;
     const QDateTime dt = item.filmTimestamp ? QDateTime::fromSecsSinceEpoch(item.filmTimestamp) : QDateTime();
-    t += QStringLiteral("Sender:      %1\n").arg(item.sender);
-    t += QStringLiteral("Thema:       %1\n").arg(item.thema);
-    t += QStringLiteral("Titel:       %1\n").arg(item.title);
+    t += tr("Channel:     %1\n").arg(item.sender);
+    t += tr("Topic:       %1\n").arg(item.thema);
+    t += tr("Title:       %1\n").arg(item.title);
     if (dt.isValid())
-        t += QStringLiteral("Datum:       %1\nZeit:        %2\n").arg(dt.toString(QStringLiteral("dd.MM.yyyy")),
+        t += tr("Date:        %1\nTime:        %2\n").arg(dt.toString(QStringLiteral("dd.MM.yyyy")),
                                                                     dt.toString(QStringLiteral("HH:mm:ss")));
     if (item.durationSecs > 0)
-        t += QStringLiteral("Dauer:       %1 min\n").arg(item.durationSecs / 60);
+        t += tr("Duration:    %1 min\n").arg(item.durationSecs / 60);
     t += QStringLiteral("\nWebsite\n%1\n\nURL\n%2\n\n%3\n").arg(item.website, item.url, QString::fromUtf8(item.description));
     f.write(t.toUtf8());
     f.commit();

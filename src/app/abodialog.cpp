@@ -19,8 +19,8 @@
 
 AboDialog::AboDialog(AppContext *ctx, const Abo &abo, QWidget *parent) : QDialog(parent), m_ctx(ctx), m_abo(abo)
 {
-    setWindowTitle(QStringLiteral("Abo bearbeiten"));
-    m_active = new QCheckBox(QStringLiteral("Abo ist aktiv"));
+    setWindowTitle(tr("Edit subscription"));
+    m_active = new QCheckBox(tr("Subscription is active"));
     m_active->setChecked(abo.active);
     m_name = new QLineEdit(abo.name);
     m_sender = new QComboBox;
@@ -46,52 +46,52 @@ AboDialog::AboDialog(AppContext *ctx, const Abo &abo, QWidget *parent) : QDialog
     m_themaTitle = new QLineEdit(abo.themaTitle);
     m_irgendwo = new QLineEdit(abo.irgendwo);
     for (QLineEdit *e : {m_title, m_themaTitle, m_irgendwo})
-        e->setPlaceholderText(QStringLiteral("Begriffe mit Komma trennen, #: für reguläre Ausdrücke"));
+        e->setPlaceholderText(tr("Separate terms with commas, #: for regular expressions"));
     m_duration = new QSpinBox;
     m_duration->setRange(0, 600);
-    m_duration->setSuffix(QStringLiteral(" min"));
-    m_duration->setSpecialValueText(QStringLiteral("egal"));
+    m_duration->setSuffix(tr(" min"));
+    m_duration->setSpecialValueText(tr("any"));
     m_duration->setValue(abo.durationMin);
     m_durationMode = new QComboBox;
-    m_durationMode->addItems({QStringLiteral("Mindestdauer"), QStringLiteral("Höchstdauer")});
+    m_durationMode->addItems({tr("Minimum duration"), tr("Maximum duration")});
     m_durationMode->setCurrentIndex(abo.durationIsMinimum ? 0 : 1);
     auto *dur = new QHBoxLayout;
     dur->addWidget(m_durationMode);
     dur->addWidget(m_duration);
     dur->addStretch();
     m_subDir = new QLineEdit(abo.subDir);
-    m_subDir->setPlaceholderText(QStringLiteral("leer = Name des Abos"));
+    m_subDir->setPlaceholderText(tr("empty = name of the subscription"));
     auto *browse = new QPushButton(QStringLiteral("…"));
     connect(browse, &QPushButton::clicked, this, [this] {
-        const QString d = QFileDialog::getExistingDirectory(this, QStringLiteral("Zielordner"), m_ctx->settings.downloadDir);
+        const QString d = QFileDialog::getExistingDirectory(this, tr("Target folder"), m_ctx->settings.downloadDir);
         if (!d.isEmpty())
             m_subDir->setText(d);
     });
     auto *sub = new QHBoxLayout;
     sub->addWidget(m_subDir);
     sub->addWidget(browse);
-    m_noAutoStart = new QCheckBox(QStringLiteral("Downloads nicht automatisch starten"));
+    m_noAutoStart = new QCheckBox(tr("Do not start downloads automatically"));
     m_noAutoStart->setChecked(abo.noAutoStart);
     m_preview = new QLabel;
 
     auto *form = new QFormLayout;
     form->addRow(m_active);
-    form->addRow(QStringLiteral("Name:"), m_name);
-    form->addRow(QStringLiteral("Sender:"), m_sender);
-    form->addRow(QStringLiteral("Thema (exakt):"), m_thema);
-    form->addRow(QStringLiteral("Titel enthält:"), m_title);
-    form->addRow(QStringLiteral("Thema oder Titel enthält:"), m_themaTitle);
-    form->addRow(QStringLiteral("Irgendwo (inkl. Beschreibung):"), m_irgendwo);
-    form->addRow(QStringLiteral("Dauer:"), dur);
-    form->addRow(QStringLiteral("Unterordner/Ziel:"), sub);
+    form->addRow(tr("Name:"), m_name);
+    form->addRow(tr("Channel:"), m_sender);
+    form->addRow(tr("Topic (exact):"), m_thema);
+    form->addRow(tr("Title contains:"), m_title);
+    form->addRow(tr("Topic or title contains:"), m_themaTitle);
+    form->addRow(tr("Anywhere (incl. description):"), m_irgendwo);
+    form->addRow(tr("Duration:"), dur);
+    form->addRow(tr("Subfolder/target:"), sub);
     form->addRow(m_noAutoStart);
-    form->addRow(QStringLiteral("Treffer:"), m_preview);
+    form->addRow(tr("Matches:"), m_preview);
 
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
     connect(buttons, &QDialogButtonBox::accepted, this, [this] {
         if (this->abo().isInvalid()) {
             QMessageBox::information(this, windowTitle(),
-                                     QStringLiteral("Bitte mindestens Sender, Thema, Titel oder einen Suchbegriff angeben."));
+                                     tr("Please enter at least a channel, topic, title or search term."));
             return;
         }
         accept();
@@ -139,7 +139,7 @@ void AboDialog::updatePreview()
 {
     Abo a = abo();
     if (a.isInvalid()) {
-        m_preview->setText(QStringLiteral("Mindestens ein Kriterium angeben"));
+        m_preview->setText(tr("Enter at least one criterion"));
         return;
     }
     a.active = true;
@@ -149,5 +149,5 @@ void AboDialog::updatePreview()
     for (const Film &f : m_ctx->store.films())
         if (tmp.match(f) >= 0)
             ++n;
-    m_preview->setText(QStringLiteral("%1 Filme in der aktuellen Filmliste").arg(n));
+    m_preview->setText(tr("%1 films in the current film list").arg(n));
 }

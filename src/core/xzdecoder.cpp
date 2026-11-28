@@ -11,7 +11,7 @@ XzDecoder::XzDecoder()
     *s = LZMA_STREAM_INIT;
     const lzma_ret r = lzma_stream_decoder(s, UINT64_MAX, LZMA_CONCATENATED);
     if (r != LZMA_OK)
-        m_error = QStringLiteral("lzma init failed (%1)").arg(int(r));
+        m_error = tr("lzma init failed (%1)").arg(int(r));
     m_strm = s;
     m_out.resize(OutChunk);
 }
@@ -47,7 +47,7 @@ bool XzDecoder::finish(const Sink &sink)
     if (!run(LZMA_FINISH, sink))
         return false;
     if (!m_finished) {
-        m_error = QStringLiteral("XZ-Datenstrom unvollständig");
+        m_error = tr("XZ data stream incomplete");
         return false;
     }
     return true;
@@ -62,7 +62,7 @@ bool XzDecoder::run(int action, const Sink &sink)
         const lzma_ret r = lzma_code(s, lzma_action(action));
         const qsizetype produced = m_out.size() - qsizetype(s->avail_out);
         if (produced > 0 && !sink(m_out.constData(), produced)) {
-            m_error = QStringLiteral("abgebrochen");
+            m_error = tr("cancelled");
             return false;
         }
         if (r == LZMA_STREAM_END) {
@@ -70,7 +70,7 @@ bool XzDecoder::run(int action, const Sink &sink)
             return true;
         }
         if (r != LZMA_OK && r != LZMA_BUF_ERROR) {
-            m_error = QStringLiteral("XZ-Fehler (%1)").arg(int(r));
+            m_error = tr("XZ error (%1)").arg(int(r));
             return false;
         }
         if (r == LZMA_BUF_ERROR && produced == 0)

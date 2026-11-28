@@ -2,12 +2,15 @@
 #pragma once
 
 #include <QByteArray>
+#include <QCoreApplication>
 #include <QString>
 #include <functional>
 
 // Streaming XZ decompressor based on liblzma.
 class XzDecoder
 {
+    Q_DECLARE_TR_FUNCTIONS(XzDecoder)
+
 public:
     using Sink = std::function<bool(const char *data, qsizetype len)>;
 

@@ -78,9 +78,11 @@ QVariant DownloadTableModel::headerData(int section, Qt::Orientation o, int role
 {
     if (o != Qt::Horizontal || role != Qt::DisplayRole)
         return QVariant();
-    static const char *names[] = {"Nr", "Abo", "Sender", "Thema", "Titel", "Status", "Fortschritt", "Größe",
-                                  "Geschwindigkeit", "Restzeit", "Datei"};
-    return QString::fromUtf8(names[section]);
+    static const char *names[] = {QT_TR_NOOP("No."), QT_TR_NOOP("Subscription"), QT_TR_NOOP("Channel"),
+                                  QT_TR_NOOP("Topic"), QT_TR_NOOP("Title"), QT_TR_NOOP("Status"),
+                                  QT_TR_NOOP("Progress"), QT_TR_NOOP("Size"), QT_TR_NOOP("Speed"),
+                                  QT_TR_NOOP("Remaining"), QT_TR_NOOP("File")};
+    return tr(names[section]);
 }
 
 QVariant DownloadTableModel::data(const QModelIndex &index, int role) const
@@ -115,7 +117,7 @@ QVariant DownloadTableModel::data(const QModelIndex &index, int role) const
     case ColRemaining:
         if (it.remainingSecs < 0)
             return QString();
-        return it.remainingSecs >= 60 ? QStringLiteral("%1 min").arg(it.remainingSecs / 60)
+        return it.remainingSecs >= 60 ? tr("%1 min").arg(it.remainingSecs / 60)
                                       : QStringLiteral("%1 s").arg(it.remainingSecs);
     case ColFile: return it.targetPath();
     }
@@ -142,16 +144,16 @@ DownloadsTab::DownloadsTab(AppContext *ctx, QWidget *parent) : QWidget(parent), 
         return b;
     };
     auto *bar = new QHBoxLayout;
-    bar->addWidget(btn(QStringLiteral("Starten"), [this] { for (int id : selectedIds()) m_ctx->downloads.start(id); }));
-    bar->addWidget(btn(QStringLiteral("Stoppen"), [this] { for (int id : selectedIds()) m_ctx->downloads.stop(id); }));
-    bar->addWidget(btn(QStringLiteral("Entfernen"), [this] { for (int id : selectedIds()) m_ctx->downloads.remove(id); }));
+    bar->addWidget(btn(tr("Start"), [this] { for (int id : selectedIds()) m_ctx->downloads.start(id); }));
+    bar->addWidget(btn(tr("Stop"), [this] { for (int id : selectedIds()) m_ctx->downloads.stop(id); }));
+    bar->addWidget(btn(tr("Remove"), [this] { for (int id : selectedIds()) m_ctx->downloads.remove(id); }));
     bar->addSpacing(16);
-    bar->addWidget(btn(QStringLiteral("Alle starten"), [this] { m_ctx->downloads.startAll(); }));
-    bar->addWidget(btn(QStringLiteral("Alle stoppen"), [this] { m_ctx->downloads.stopAll(); }));
-    bar->addWidget(btn(QStringLiteral("Fertige entfernen"), [this] { m_ctx->downloads.removeFinished(); }));
+    bar->addWidget(btn(tr("Start all"), [this] { m_ctx->downloads.startAll(); }));
+    bar->addWidget(btn(tr("Stop all"), [this] { m_ctx->downloads.stopAll(); }));
+    bar->addWidget(btn(tr("Remove finished"), [this] { m_ctx->downloads.removeFinished(); }));
     bar->addSpacing(16);
-    bar->addWidget(btn(QStringLiteral("Film abspielen"), [this] { playFile(); }));
-    bar->addWidget(btn(QStringLiteral("Ordner öffnen"), [this] { openFolder(); }));
+    bar->addWidget(btn(tr("Play film"), [this] { playFile(); }));
+    bar->addWidget(btn(tr("Open folder"), [this] { openFolder(); }));
     bar->addStretch();
     m_summary = new QLabel;
     bar->addWidget(m_summary);
@@ -185,7 +187,7 @@ void DownloadsTab::playFile()
     const QString path = it.state == DownloadItem::State::Finished ? it.targetPath() : it.url;
     QString err;
     if (!Programs::startPlayer(m_ctx->settings.playerCommand, path, &err))
-        QMessageBox::warning(this, QStringLiteral("Abspielen"), err);
+        QMessageBox::warning(this, tr("Play"), err);
 }
 
 void DownloadsTab::openFolder()
@@ -202,16 +204,16 @@ void DownloadsTab::showContextMenu(const QPoint &pos)
         return;
     const DownloadItem it = m_ctx->downloads.at(idx.row());
     QMenu menu(this);
-    menu.addAction(QStringLiteral("Starten"), this, [this] { for (int id : selectedIds()) m_ctx->downloads.start(id); });
-    menu.addAction(QStringLiteral("Stoppen"), this, [this] { for (int id : selectedIds()) m_ctx->downloads.stop(id); });
-    menu.addAction(QStringLiteral("Entfernen"), this, [this] { for (int id : selectedIds()) m_ctx->downloads.remove(id); });
+    menu.addAction(tr("Start"), this, [this] { for (int id : selectedIds()) m_ctx->downloads.start(id); });
+    menu.addAction(tr("Stop"), this, [this] { for (int id : selectedIds()) m_ctx->downloads.stop(id); });
+    menu.addAction(tr("Remove"), this, [this] { for (int id : selectedIds()) m_ctx->downloads.remove(id); });
     menu.addSeparator();
-    menu.addAction(QStringLiteral("Abspielen"), this, &DownloadsTab::playFile);
-    menu.addAction(QStringLiteral("Ordner öffnen"), this, &DownloadsTab::openFolder);
-    menu.addAction(QStringLiteral("URL kopieren"), this, [it] { QApplication::clipboard()->setText(it.url); });
+    menu.addAction(tr("Play"), this, &DownloadsTab::playFile);
+    menu.addAction(tr("Open folder"), this, &DownloadsTab::openFolder);
+    menu.addAction(tr("Copy URL"), this, [it] { QApplication::clipboard()->setText(it.url); });
     if (!it.message.isEmpty())
-        menu.addAction(QStringLiteral("Fehlermeldung anzeigen"), this, [this, it] {
-            QMessageBox::information(this, QStringLiteral("Download"), it.message);
+        menu.addAction(tr("Show error message"), this, [this, it] {
+            QMessageBox::information(this, tr("Download"), it.message);
         });
     menu.exec(m_table->viewport()->mapToGlobal(pos));
 }
@@ -219,7 +221,7 @@ void DownloadsTab::showContextMenu(const QPoint &pos)
 void DownloadsTab::updateSummary()
 {
     const DownloadManager &dm = m_ctx->downloads;
-    QString s = QStringLiteral("%1 Downloads · %2 laufen · %3 warten").arg(dm.count()).arg(dm.runningCount()).arg(dm.queuedCount());
+    QString s = tr("%1 downloads · %2 running · %3 waiting").arg(dm.count()).arg(dm.runningCount()).arg(dm.queuedCount());
     if (dm.totalSpeed() > 0)
         s += QStringLiteral(" · %1/s").arg(formatBytes(dm.totalSpeed()));
     m_summary->setText(s);

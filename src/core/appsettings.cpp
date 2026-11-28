@@ -31,6 +31,7 @@ void AppSettings::load()
 {
     QSettings s;
     const AppSettings d;
+    language = s.value(QStringLiteral("general/language")).toString();
     s.beginGroup(QStringLiteral("filmlist"));
     filmListUrl = s.value(QStringLiteral("url"), d.filmListUrl).toString();
     filmListDiffUrl = s.value(QStringLiteral("diffUrl"), d.filmListDiffUrl).toString();
@@ -80,6 +81,7 @@ void AppSettings::load()
 void AppSettings::save() const
 {
     QSettings s;
+    s.setValue(QStringLiteral("general/language"), language);
     s.beginGroup(QStringLiteral("filmlist"));
     s.setValue(QStringLiteral("url"), filmListUrl);
     s.setValue(QStringLiteral("diffUrl"), filmListDiffUrl);

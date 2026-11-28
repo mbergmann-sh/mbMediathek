@@ -3,6 +3,7 @@
 
 #include "film.h"
 
+#include <QCoreApplication>
 #include <QSet>
 #include <functional>
 #include <string>
@@ -26,6 +27,8 @@ struct FilmListLoadOptions
 // a DOM parser cannot be used; this parser handles the token stream directly.
 class FilmListParser
 {
+    Q_DECLARE_TR_FUNCTIONS(FilmListParser)
+
 public:
     using FilmSink = std::function<void(Film &&)>;
 

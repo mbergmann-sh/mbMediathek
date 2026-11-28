@@ -20,6 +20,7 @@ public:
 
 private:
     AppSettings m_s;
+    QComboBox *m_language;
     // film list
     QLineEdit *m_url, *m_diffUrl;
     QCheckBox *m_autoUpdate, *m_loadTrailer, *m_loadAd, *m_loadSign, *m_loadLive;

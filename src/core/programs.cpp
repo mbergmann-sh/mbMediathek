@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "programs.h"
 
+#include <QCoreApplication>
 #include <QFileInfo>
 #include <QProcess>
 #include <QStandardPaths>
@@ -42,7 +43,7 @@ bool startPlayer(const QString &commandLine, const QString &url, QString *error)
     QStringList args = expandArguments(commandLine, p);
     if (args.isEmpty()) {
         if (error)
-            *error = QStringLiteral("Kein Abspielprogramm konfiguriert");
+            *error = QCoreApplication::translate("Programs", "No player configured");
         return false;
     }
     if (!commandLine.contains(QLatin1String("%f")))
@@ -53,7 +54,7 @@ bool startPlayer(const QString &commandLine, const QString &url, QString *error)
         program = resolved;
     if (!QProcess::startDetached(program, args)) {
         if (error)
-            *error = QStringLiteral("Programm „%1“ konnte nicht gestartet werden").arg(program);
+            *error = QCoreApplication::translate("Programs", "Program “%1” could not be started").arg(program);
         return false;
     }
     return true;

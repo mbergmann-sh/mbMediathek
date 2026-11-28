@@ -55,22 +55,36 @@ QCheckBox *check(const QString &text, bool on)
 SettingsDialog::SettingsDialog(const AppSettings &s, const QStringList &senders, QWidget *parent)
     : QDialog(parent), m_s(s)
 {
-    setWindowTitle(QStringLiteral("Einstellungen"));
+    setWindowTitle(tr("Settings"));
     auto *tabs = new QTabWidget;
+
+    // General
+    {
+        auto *w = new QWidget;
+        auto *f = new QFormLayout(w);
+        m_language = new QComboBox;
+        m_language->addItem(tr("System language"), QString());
+        m_language->addItem(QStringLiteral("Deutsch"), QStringLiteral("de"));
+        m_language->addItem(QStringLiteral("English"), QStringLiteral("en"));
+        m_language->setCurrentIndex(qMax(0, m_language->findData(s.language)));
+        f->addRow(tr("Language:"), m_language);
+        f->addRow(new QLabel(tr("<i>A change of language takes effect after restarting the program.</i>")));
+        tabs->addTab(w, tr("General"));
+    }
 
     // Film list
     {
         auto *w = new QWidget;
         auto *f = new QFormLayout(w);
-        m_autoUpdate = check(QStringLiteral("Filmliste beim Start automatisch aktualisieren (älter als 3 Stunden)"), s.autoUpdateOnStart);
+        m_autoUpdate = check(tr("Update film list automatically at startup (if older than 3 hours)"), s.autoUpdateOnStart);
         m_url = new QLineEdit(s.filmListUrl);
         m_diffUrl = new QLineEdit(s.filmListDiffUrl);
-        m_days = spin(0, 3650, s.loadOptions.days, QStringLiteral(" Tage"));
-        m_days->setSpecialValueText(QStringLiteral("alle"));
-        m_loadTrailer = check(QStringLiteral("Trailer/Teaser/Vorschau laden"), s.loadOptions.loadTrailer);
-        m_loadAd = check(QStringLiteral("Hörfassungen/Audiodeskription laden"), s.loadOptions.loadAudioDescription);
-        m_loadSign = check(QStringLiteral("Filme in Gebärdensprache laden"), s.loadOptions.loadSignLanguage);
-        m_loadLive = check(QStringLiteral("Livestreams laden"), s.loadOptions.loadLivestreams);
+        m_days = spin(0, 3650, s.loadOptions.days, tr(" days"));
+        m_days->setSpecialValueText(tr("all"));
+        m_loadTrailer = check(tr("Load trailers/teasers/previews"), s.loadOptions.loadTrailer);
+        m_loadAd = check(tr("Load audio description versions"), s.loadOptions.loadAudioDescription);
+        m_loadSign = check(tr("Load sign language films"), s.loadOptions.loadSignLanguage);
+        m_loadLive = check(tr("Load livestreams"), s.loadOptions.loadLivestreams);
         m_senders = new QListWidget;
         QStringList all = senders;
         for (const QString &ex : s.loadOptions.excludedSenders)
@@ -83,16 +97,16 @@ SettingsDialog::SettingsDialog(const AppSettings &s, const QStringList &senders,
         }
         m_senders->setMaximumHeight(160);
         f->addRow(m_autoUpdate);
-        f->addRow(QStringLiteral("Filmliste (komplett):"), m_url);
-        f->addRow(QStringLiteral("Filmliste (Diff):"), m_diffUrl);
-        f->addRow(QStringLiteral("Nur Filme der letzten:"), m_days);
+        f->addRow(tr("Film list (full):"), m_url);
+        f->addRow(tr("Film list (diff):"), m_diffUrl);
+        f->addRow(tr("Only films of the last:"), m_days);
         f->addRow(m_loadTrailer);
         f->addRow(m_loadAd);
         f->addRow(m_loadSign);
         f->addRow(m_loadLive);
-        f->addRow(QStringLiteral("Sender laden:"), m_senders);
-        f->addRow(new QLabel(QStringLiteral("<i>Änderungen an den Ladeoptionen wirken beim nächsten Laden der Filmliste.</i>")));
-        tabs->addTab(w, QStringLiteral("Filmliste"));
+        f->addRow(tr("Load channels:"), m_senders);
+        f->addRow(new QLabel(tr("<i>Changes to the load options take effect the next time the film list is loaded.</i>")));
+        tabs->addTab(w, tr("Film list"));
     }
 
     // Programs
@@ -103,18 +117,18 @@ SettingsDialog::SettingsDialog(const AppSettings &s, const QStringList &senders,
         m_ffmpeg = new QLineEdit(s.ffmpegPath);
         m_ffmpegArgs = new QLineEdit(s.ffmpegArgs);
         m_resolution = new QComboBox;
-        m_resolution->addItems({QStringLiteral("niedrig"), QStringLiteral("normal"), QStringLiteral("hoch (HD)")});
+        m_resolution->addItems({tr("low"), tr("normal"), tr("high (HD)")});
         m_resolution->setCurrentIndex(int(s.resolution));
-        f->addRow(QStringLiteral("Abspielen mit:"), m_player);
+        f->addRow(tr("Play with:"), m_player);
         f->addRow(QStringLiteral("ffmpeg:"), withBrowse(m_ffmpeg, this, false));
-        f->addRow(QStringLiteral("ffmpeg-Parameter:"), m_ffmpegArgs);
-        f->addRow(QStringLiteral("Bevorzugte Qualität:"), m_resolution);
-        auto *help = new QLabel(QStringLiteral(
-            "Platzhalter: <b>%f</b> Film-URL, <b>**</b> Zieldatei, <b>%a</b> Zielordner, <b>%b</b> Dateiname, "
-            "<b>%w</b> Website.<br>ffmpeg wird für HLS-Streams (.m3u8) verwendet, alle anderen Filme werden direkt geladen."));
+        f->addRow(tr("ffmpeg arguments:"), m_ffmpegArgs);
+        f->addRow(tr("Preferred quality:"), m_resolution);
+        auto *help = new QLabel(tr(
+            "Placeholders: <b>%f</b> film URL, <b>**</b> target file, <b>%a</b> target folder, <b>%b</b> file name, "
+            "<b>%w</b> website.<br>ffmpeg is used for HLS streams (.m3u8); all other films are downloaded directly."));
         help->setWordWrap(true);
         f->addRow(help);
-        tabs->addTab(w, QStringLiteral("Programme"));
+        tabs->addTab(w, tr("Programs"));
     }
 
     // Downloads
@@ -123,43 +137,43 @@ SettingsDialog::SettingsDialog(const AppSettings &s, const QStringList &senders,
         auto *f = new QFormLayout(w);
         m_dir = new QLineEdit(s.downloadDir);
         m_pattern = new QLineEdit(s.fileNamePattern);
-        m_limitField = check(QStringLiteral("Länge der Felder begrenzen auf"), s.limitFieldLength);
-        m_fieldLen = spin(5, 200, s.maxFieldLength, QStringLiteral(" Zeichen"));
+        m_limitField = check(tr("Limit field length to"), s.limitFieldLength);
+        m_fieldLen = spin(5, 200, s.maxFieldLength, tr(" characters"));
         auto *lim = new QHBoxLayout;
         lim->addWidget(m_limitField);
         lim->addWidget(m_fieldLen);
         lim->addStretch();
         m_parallel = spin(1, 10, s.maxParallelDownloads);
-        m_bandwidth = spin(0, 1000000, s.bandwidthLimitKBs, QStringLiteral(" kB/s"));
-        m_bandwidth->setSpecialValueText(QStringLiteral("unbegrenzt"));
-        m_subtitles = check(QStringLiteral("Untertitel mitladen (TTML wird zusätzlich in SRT umgewandelt)"), s.downloadSubtitles);
-        m_infoFile = check(QStringLiteral("Infodatei (.txt) mit Beschreibung speichern"), s.writeInfoFile);
-        m_aboSubfolder = check(QStringLiteral("Abo-Downloads in eigenen Unterordner speichern"), s.aboSubfolderPerAbo);
-        f->addRow(QStringLiteral("Zielordner:"), withBrowse(m_dir, this, true));
-        f->addRow(QStringLiteral("Dateiname:"), m_pattern);
-        auto *help = new QLabel(QStringLiteral(
-            "%t Thema, %T Titel, %s Sender, %N Originalname, %D Datum, %d Zeit, %H heute, %h jetzt, %1 Tag, %2 Monat, "
-            "%3 Jahr, %4 Stunde, %5 Minute, %6 Sekunde, %q Qualität, %S Endung, %Z Hash, %z Hash.Endung, %i Zeitstempel"));
+        m_bandwidth = spin(0, 1000000, s.bandwidthLimitKBs, tr(" kB/s"));
+        m_bandwidth->setSpecialValueText(tr("unlimited"));
+        m_subtitles = check(tr("Download subtitles (TTML is additionally converted to SRT)"), s.downloadSubtitles);
+        m_infoFile = check(tr("Save info file (.txt) with description"), s.writeInfoFile);
+        m_aboSubfolder = check(tr("Save subscription downloads in their own subfolder"), s.aboSubfolderPerAbo);
+        f->addRow(tr("Target folder:"), withBrowse(m_dir, this, true));
+        f->addRow(tr("File name:"), m_pattern);
+        auto *help = new QLabel(tr(
+            "%t topic, %T title, %s channel, %N original name, %D date, %d time, %H today, %h now, %1 day, %2 month, "
+            "%3 year, %4 hour, %5 minute, %6 second, %q quality, %S suffix, %Z hash, %z hash.suffix, %i timestamp"));
         help->setWordWrap(true);
         f->addRow(help);
         f->addRow(lim);
-        f->addRow(QStringLiteral("Gleichzeitige Downloads:"), m_parallel);
-        f->addRow(QStringLiteral("Bandbreite:"), m_bandwidth);
+        f->addRow(tr("Parallel downloads:"), m_parallel);
+        f->addRow(tr("Bandwidth:"), m_bandwidth);
         f->addRow(m_subtitles);
         f->addRow(m_infoFile);
         f->addRow(m_aboSubfolder);
-        tabs->addTab(w, QStringLiteral("Downloads"));
+        tabs->addTab(w, tr("Downloads"));
     }
 
     // Abos
     {
         auto *w = new QWidget;
         auto *f = new QFormLayout(w);
-        m_searchAbos = check(QStringLiteral("Nach dem Laden der Filmliste automatisch nach Abos suchen"), s.searchAbosAfterLoad);
-        m_autoStartAbos = check(QStringLiteral("Abo-Downloads sofort starten"), s.autoStartAboDownloads);
+        m_searchAbos = check(tr("Search subscriptions automatically after loading the film list"), s.searchAbosAfterLoad);
+        m_autoStartAbos = check(tr("Start subscription downloads immediately"), s.autoStartAboDownloads);
         f->addRow(m_searchAbos);
         f->addRow(m_autoStartAbos);
-        tabs->addTab(w, QStringLiteral("Abos"));
+        tabs->addTab(w, tr("Subscriptions"));
     }
 
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel | QDialogButtonBox::RestoreDefaults);
@@ -183,6 +197,7 @@ SettingsDialog::SettingsDialog(const AppSettings &s, const QStringList &senders,
 AppSettings SettingsDialog::result() const
 {
     AppSettings s = m_s;
+    s.language = m_language->currentData().toString();
     s.autoUpdateOnStart = m_autoUpdate->isChecked();
     s.filmListUrl = m_url->text().trimmed();
     s.filmListDiffUrl = m_diffUrl->text().trimmed();

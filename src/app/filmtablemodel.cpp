@@ -27,18 +27,18 @@ QVariant FilmTableModel::headerData(int section, Qt::Orientation o, int role) co
     if (o != Qt::Horizontal || role != Qt::DisplayRole)
         return QVariant();
     switch (section) {
-    case ColNr: return QStringLiteral("Nr");
-    case ColSender: return QStringLiteral("Sender");
-    case ColThema: return QStringLiteral("Thema");
-    case ColTitle: return QStringLiteral("Titel");
-    case ColDate: return QStringLiteral("Datum");
-    case ColTime: return QStringLiteral("Zeit");
-    case ColDuration: return QStringLiteral("Dauer");
-    case ColSize: return QStringLiteral("Größe [MB]");
+    case ColNr: return tr("No.");
+    case ColSender: return tr("Channel");
+    case ColThema: return tr("Topic");
+    case ColTitle: return tr("Title");
+    case ColDate: return tr("Date");
+    case ColTime: return tr("Time");
+    case ColDuration: return tr("Duration");
+    case ColSize: return tr("Size [MB]");
     case ColHd: return QStringLiteral("HD");
-    case ColSub: return QStringLiteral("UT");
-    case ColGeo: return QStringLiteral("Geo");
-    case ColAbo: return QStringLiteral("Abo");
+    case ColSub: return tr("Sub");
+    case ColGeo: return tr("Geo");
+    case ColAbo: return tr("Subscription");
     }
     return QVariant();
 }
@@ -59,7 +59,7 @@ QVariant FilmTableModel::data(const QModelIndex &index, int role) const
         case ColDuration: return f.durationString();
         case ColSize: return f.sizeMb > 0 ? QVariant(f.sizeMb) : QVariant();
         case ColHd: return f.hasHd() ? QStringLiteral("HD") : QString();
-        case ColSub: return f.hasSubtitle() ? QStringLiteral("UT") : QString();
+        case ColSub: return f.hasSubtitle() ? tr("Sub") : QString();
         case ColGeo: return f.geo;
         case ColAbo: {
             const int a = m_ctx->abos.match(f);

@@ -4,6 +4,7 @@
 #include "appsettings.h"
 #include "film.h"
 
+#include <QCoreApplication>
 #include <QDateTime>
 #include <QElapsedTimer>
 #include <QObject>
@@ -20,6 +21,9 @@ class History;
 
 struct DownloadItem
 {
+    Q_DECLARE_TR_FUNCTIONS(DownloadItem)
+
+public:
     enum class State { Queued, Running, Finished, Failed, Stopped };
     enum class Type { Direct, Ffmpeg };
 
