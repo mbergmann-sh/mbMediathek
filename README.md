@@ -1,5 +1,7 @@
 # mbMediathek
 
+© 2026 Michael Bergmann · GPL-3.0-or-later
+
 Desktop-Programm (Qt 6 / C++17 / qmake) zum Durchsuchen der Mediatheken öffentlich-rechtlicher
 Sender – eine Neuimplementierung des Funktionsumfangs von
 [MediathekView](https://github.com/mediathekview/MediathekView) auf Basis derselben Filmliste.
@@ -83,5 +85,5 @@ App-Datenordner (Linux: `~/.local/share/mbMediathek/mbMediathek/`): Filmlisten-C
 
 ## Lizenz
 
-GPL-3.0-or-later. Datenformat und Verhalten orientieren sich an MediathekView (GPLv3); der Code ist
+© 2026 Michael Bergmann. GPL-3.0-or-later. Datenformat und Verhalten orientieren sich an MediathekView (GPLv3); der Code ist
 eigenständig geschrieben.

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Michael Bergmann
 #include "filmtablemodel.h"
+#include "sendericons.h"
 
 #include "appcontext.h"
 
@@ -66,6 +68,10 @@ QVariant FilmTableModel::data(const QModelIndex &index, int role) const
             return a >= 0 ? m_ctx->abos.at(a).name : QString();
         }
         }
+    } else if (role == Qt::DecorationRole && index.column() == ColSender) {
+        return SenderIcons::icon(f.sender);
+    } else if (role == Qt::ToolTipRole && index.column() == ColSender) {
+        return f.sender;
     } else if (role == Qt::TextAlignmentRole) {
         switch (index.column()) {
         case ColNr: case ColSize: return int(Qt::AlignRight | Qt::AlignVCenter);

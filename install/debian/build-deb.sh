@@ -94,12 +94,12 @@ Upstream-Name: mbMediathek
 Source: https://github.com/mbergmann-sh/mbmediathek
 
 Files: *
-Copyright: mbMediathek contributors
+Copyright: 2026 Michael Bergmann
 License: GPL-3+
  On Debian systems, the full text of the GNU General Public License
  version 3 can be found in /usr/share/common-licenses/GPL-3.
 EOF
-printf '%s (%s) unstable; urgency=medium\n\n  * Package built from source.\n\n -- mbMediathek <noreply@users.noreply.github.com>  %s\n' \
+printf '%s (%s) unstable; urgency=medium\n\n  * Package built from source.\n\n -- Michael Bergmann <23148422+mbergmann-sh@users.noreply.github.com>  %s\n' \
     "$PKG" "$VERSION" "$(date -R)" | gzip -9n > "$DOC/changelog.Debian.gz"
 chmod 644 "$DOC/changelog.Debian.gz"
 
@@ -136,7 +136,7 @@ Architecture: $ARCH
 Installed-Size: $SIZE
 Depends: $SHLIBS, $EXTRA_DEPS
 Recommends: vlc, ffmpeg, qt6-translations-l10n
-Maintainer: mbMediathek <noreply@users.noreply.github.com>
+Maintainer: Michael Bergmann <23148422+mbergmann-sh@users.noreply.github.com>
 Homepage: https://github.com/mbergmann-sh/mbmediathek
 Description: Search, play and download from public broadcaster media libraries
  mbMediathek is a Qt 6 desktop client for the film list of the MediathekView

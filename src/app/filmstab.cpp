@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Michael Bergmann
 #include "filmstab.h"
+#include "sendericons.h"
 
 #include "abodialog.h"
 #include "appcontext.h"
@@ -36,6 +38,7 @@ FilmsTab::FilmsTab(AppContext *ctx, QWidget *parent) : QWidget(parent), m_ctx(ct
     // --- filter bar -------------------------------------------------------
     m_sender = new QComboBox;
     m_sender->setMinimumContentsLength(12);
+    m_sender->setIconSize(SenderIcons::badgeSize());
     m_thema = new QComboBox;
     m_thema->setEditable(true);
     m_thema->setInsertPolicy(QComboBox::NoInsert);
@@ -120,7 +123,8 @@ FilmsTab::FilmsTab(AppContext *ctx, QWidget *parent) : QWidget(parent), m_ctx(ct
     m_table->setWordWrap(false);
     m_table->setContextMenuPolicy(Qt::CustomContextMenu);
     m_table->setAlternatingRowColors(true);
-    const int cw[] = {60, 90, 220, 380, 85, 70, 70, 80, 35, 35, 70, 120};
+    m_table->setIconSize(SenderIcons::badgeSize());
+    const int cw[] = {50, 150, 220, 380, 85, 70, 70, 80, 35, 35, 70, 120};
     for (int i = 0; i < FilmTableModel::ColCount; ++i)
         m_table->setColumnWidth(i, cw[i]);
 
@@ -215,7 +219,8 @@ void FilmsTab::reloadFilterLists()
     const QString thema = m_thema->currentText();
     m_sender->clear();
     m_sender->addItem(tr("all"));
-    m_sender->addItems(m_ctx->store.senders());
+    for (const QString &name : m_ctx->store.senders())
+        m_sender->addItem(SenderIcons::icon(name), name);
     const int si = m_sender->findText(sender);
     m_sender->setCurrentIndex(si > 0 ? si : 0);
     m_thema->clear();

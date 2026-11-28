@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Michael Bergmann
 #include "mainwindow.h"
 
 #include "appcontext.h"
@@ -11,7 +12,11 @@
 #include <QApplication>
 #include <QCloseEvent>
 #include <QDesktopServices>
+#include <QDialog>
+#include <QDialogButtonBox>
 #include <QFileDialog>
+#include <QHBoxLayout>
+#include <QIcon>
 #include <QInputDialog>
 #include <QLabel>
 #include <QMenuBar>
@@ -26,6 +31,7 @@
 #include <QToolBar>
 #include <QToolButton>
 #include <QUrl>
+#include <QVBoxLayout>
 
 MainWindow::MainWindow(AppContext *ctx, QWidget *parent) : QMainWindow(parent), m_ctx(ctx)
 {
@@ -163,6 +169,8 @@ void MainWindow::createActions()
     });
 
     auto *aAbout = new QAction(tr("About mbMediathek"), this);
+    aAbout->setMenuRole(QAction::AboutRole);
+    aAbout->setShortcut(QKeySequence::HelpContents);
     connect(aAbout, &QAction::triggered, this, &MainWindow::showAbout);
     auto *aDataDir = new QAction(tr("Open data folder"), this);
     connect(aDataDir, &QAction::triggered, this, [] { QDesktopServices::openUrl(QUrl::fromLocalFile(AppSettings::dataDir())); });
@@ -208,6 +216,12 @@ void MainWindow::createActions()
     tb->addAction(aBookmark);
     tb->addSeparator();
     tb->addAction(aSearchAbos);
+    auto *spacer = new QWidget;
+    spacer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+    tb->addWidget(spacer);
+    aAbout->setIcon(QIcon(QStringLiteral(":/icons/mbmediathek.png")));
+    aAbout->setIconText(tr("About"));
+    tb->addAction(aAbout);
 }
 
 void MainWindow::start()
@@ -310,14 +324,47 @@ void MainWindow::openBlacklist()
 
 void MainWindow::showAbout()
 {
-    QMessageBox::about(this, tr("About mbMediathek"),
-                       tr("<h3>mbMediathek %1</h3>"
-                          "<p>Searches the media libraries of public broadcasters based on the "
-                          "MediathekView film list, plays films and downloads them.</p>"
-                          "<p>Qt %2 · License: GPL-3.0-or-later</p>"
-                          "<p>The film list is provided by the "
-                          "<a href=\"https://mediathekview.de\">MediathekView</a> project.</p>")
-                           .arg(QApplication::applicationVersion(), QString::fromLatin1(qVersion())));
+    QDialog dlg(this);
+    dlg.setWindowTitle(tr("About mbMediathek"));
+
+    auto *icon = new QLabel;
+    icon->setPixmap(QIcon(QStringLiteral(":/icons/mbmediathek.png")).pixmap(96, 96));
+    icon->setAlignment(Qt::AlignTop | Qt::AlignHCenter);
+
+    auto *text = new QLabel;
+    text->setTextFormat(Qt::RichText);
+    text->setOpenExternalLinks(true);
+    text->setWordWrap(true);
+    text->setTextInteractionFlags(Qt::TextBrowserInteraction);
+    text->setText(
+        tr("<h2 style=\"margin-bottom:0\">mbMediathek</h2>"
+           "<p style=\"margin-top:2px\">Version %1</p>"
+           "<p>Searches the media libraries of public broadcasters, plays films and downloads them.</p>"
+           "<p><b>© %2 Michael Bergmann</b></p>"
+           "<p>This program is free software, licensed under the "
+           "<a href=\"https://www.gnu.org/licenses/gpl-3.0.html\">GNU General Public License, version 3 or later</a>. "
+           "It comes with ABSOLUTELY NO WARRANTY.</p>"
+           "<p>Source code: <a href=\"https://github.com/mbergmann-sh/mbmediathek\">github.com/mbergmann-sh/mbmediathek</a></p>"
+           "<p>The film list is provided by the <a href=\"https://mediathekview.de\">MediathekView</a> project. "
+           "Films and channel names belong to their respective broadcasters.</p>"
+           "<p style=\"color:gray\">Built with Qt %3</p>")
+            .arg(QApplication::applicationVersion(), QStringLiteral("2026"), QString::fromLatin1(qVersion())));
+
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok);
+    QPushButton *qtButton = buttons->addButton(tr("About Qt"), QDialogButtonBox::HelpRole);
+    connect(qtButton, &QPushButton::clicked, &dlg, [&dlg] { QMessageBox::aboutQt(&dlg); });
+    connect(buttons, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
+
+    auto *top = new QHBoxLayout;
+    top->addWidget(icon);
+    top->addSpacing(12);
+    top->addWidget(text, 1);
+    auto *lay = new QVBoxLayout(&dlg);
+    lay->addLayout(top);
+    lay->addWidget(buttons);
+    text->setFixedWidth(400);
+    lay->setSizeConstraint(QLayout::SetFixedSize);
+    dlg.exec();
 }
 
 void MainWindow::closeEvent(QCloseEvent *e)

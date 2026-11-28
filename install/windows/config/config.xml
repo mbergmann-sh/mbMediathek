@@ -4,7 +4,7 @@
     <Name>mbMediathek</Name>
     <Version>@VERSION@</Version>
     <Title>mbMediathek @VERSION@</Title>
-    <Publisher>mbMediathek</Publisher>
+    <Publisher>Michael Bergmann</Publisher>
     <ProductUrl>https://github.com/mbergmann-sh/mbmediathek</ProductUrl>
     <InstallerApplicationIcon>mbmediathek</InstallerApplicationIcon>
     <InstallerWindowIcon>mbmediathek.png</InstallerWindowIcon>

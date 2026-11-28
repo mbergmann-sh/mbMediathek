@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Michael Bergmann
 #include "listtabs.h"
+#include "sendericons.h"
 
 #include "abodialog.h"
 #include "appcontext.h"
@@ -22,6 +24,7 @@ namespace {
 QTableWidget *makeTable(const QStringList &headers)
 {
     auto *t = new QTableWidget(0, int(headers.size()));
+    t->setIconSize(SenderIcons::badgeSize());
     t->setHorizontalHeaderLabels(headers);
     t->setSelectionBehavior(QAbstractItemView::SelectRows);
     t->setEditTriggers(QAbstractItemView::NoEditTriggers);
@@ -55,7 +58,7 @@ AbosTab::AbosTab(AppContext *ctx, QWidget *parent) : QWidget(parent), m_ctx(ctx)
     m_table = makeTable({tr("Active"), tr("Name"), tr("Channel"), tr("Topic"),
                          tr("Title"), tr("Topic/title"), tr("Anywhere"),
                          tr("Duration"), tr("Target"), tr("Last download")});
-    const int cw[] = {50, 180, 90, 180, 140, 140, 140, 90, 140, 100};
+    const int cw[] = {50, 180, 150, 180, 140, 140, 140, 90, 140, 100};
     for (int i = 0; i < 10; ++i)
         m_table->setColumnWidth(i, cw[i]);
 
@@ -134,6 +137,8 @@ void AbosTab::rebuild()
             QTableWidgetItem *it = item(cols.at(c));
             if (!a.active)
                 it->setForeground(palette().color(QPalette::Disabled, QPalette::Text));
+            if (c == 2)
+                it->setIcon(SenderIcons::icon(a.sender));
             m_table->setItem(i, c, it);
         }
     }
@@ -148,7 +153,7 @@ BookmarksTab::BookmarksTab(AppContext *ctx, QWidget *parent) : QWidget(parent), 
     m_table = makeTable({tr("Channel"), tr("Topic"), tr("Title"), tr("Date"),
                          tr("Duration"), tr("Bookmarked on"), tr("Available"),
                          tr("Note")});
-    const int cw[] = {90, 200, 320, 90, 70, 90, 80, 200};
+    const int cw[] = {150, 200, 320, 90, 70, 90, 80, 200};
     for (int i = 0; i < 8; ++i)
         m_table->setColumnWidth(i, cw[i]);
     m_table->setSelectionMode(QAbstractItemView::ExtendedSelection);
@@ -207,6 +212,8 @@ void BookmarksTab::rebuild()
             QTableWidgetItem *it = item(cols.at(c));
             if (!available)
                 it->setForeground(palette().color(QPalette::Disabled, QPalette::Text));
+            if (c == 0)
+                it->setIcon(SenderIcons::icon(b.sender));
             m_table->setItem(i, c, it);
         }
     }

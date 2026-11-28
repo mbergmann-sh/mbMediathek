@@ -1,5 +1,6 @@
 // mbMediathek - Qt6 client for the MediathekView film list
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Michael Bergmann
 #pragma once
 
 #include <QByteArray>

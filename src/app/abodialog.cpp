@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Michael Bergmann
 #include "abodialog.h"
+#include "sendericons.h"
 
 #include "appcontext.h"
 
@@ -26,7 +28,9 @@ AboDialog::AboDialog(AppContext *ctx, const Abo &abo, QWidget *parent) : QDialog
     m_sender = new QComboBox;
     m_sender->setEditable(true);
     m_sender->addItem(QString());
-    m_sender->addItems(ctx->store.senders());
+    m_sender->setIconSize(SenderIcons::badgeSize());
+    for (const QString &name : ctx->store.senders())
+        m_sender->addItem(SenderIcons::icon(name), name);
     m_sender->setCurrentText(abo.sender);
     m_thema = new QComboBox;
     m_thema->setEditable(true);

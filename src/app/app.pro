@@ -20,6 +20,7 @@ HEADERS += \
     downloadstab.h \
     listtabs.h \
     settingsdialog.h \
+    sendericons.h \
     mainwindow.h
 
 SOURCES += \
@@ -31,12 +32,15 @@ SOURCES += \
     downloadstab.cpp \
     listtabs.cpp \
     settingsdialog.cpp \
+    sendericons.cpp \
     mainwindow.cpp
 
 RESOURCES += ../../resources/resources.qrc
 win32: RC_ICONS = ../../resources/icons/mbmediathek.ico
 win32: QMAKE_TARGET_DESCRIPTION = mbMediathek
 win32: QMAKE_TARGET_PRODUCT = mbMediathek
+win32: QMAKE_TARGET_COPYRIGHT = "(C) 2026 Michael Bergmann"
+win32: QMAKE_TARGET_COMPANY = "Michael Bergmann"
 
 # "make install" (used by install/debian/build-deb.sh with INSTALL_ROOT)
 unix:!macx {

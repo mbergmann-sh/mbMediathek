@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Michael Bergmann
 #include "downloadstab.h"
+#include "sendericons.h"
 
 #include "appcontext.h"
 #include "programs.h"
@@ -96,6 +98,8 @@ QVariant DownloadTableModel::data(const QModelIndex &index, int role) const
         return it.message.isEmpty() ? it.targetPath() : it.message;
     if (role == Qt::ForegroundRole && it.state == DownloadItem::State::Failed)
         return QColor(Qt::red);
+    if (role == Qt::DecorationRole && index.column() == ColSender)
+        return SenderIcons::icon(it.sender);
     if (role != Qt::DisplayRole)
         return QVariant();
     switch (index.column()) {
@@ -128,13 +132,14 @@ DownloadsTab::DownloadsTab(AppContext *ctx, QWidget *parent) : QWidget(parent), 
 {
     m_model = new DownloadTableModel(&ctx->downloads, this);
     m_table = new QTableView;
+    m_table->setIconSize(SenderIcons::badgeSize());
     m_table->setModel(m_model);
     m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_table->verticalHeader()->hide();
     m_table->setItemDelegateForColumn(DownloadTableModel::ColProgress, new ProgressDelegate(m_table));
     m_table->setContextMenuPolicy(Qt::CustomContextMenu);
     m_table->horizontalHeader()->setStretchLastSection(true);
-    const int cw[] = {40, 110, 80, 180, 280, 120, 130, 130, 110, 80, 200};
+    const int cw[] = {40, 110, 140, 180, 280, 120, 130, 130, 110, 80, 200};
     for (int i = 0; i < DownloadTableModel::ColCount; ++i)
         m_table->setColumnWidth(i, cw[i]);
 
