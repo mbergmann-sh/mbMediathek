@@ -1,8 +1,16 @@
 # Core (non-GUI) sources shared by the application and the tests.
 QT += core network concurrent
 CONFIG += c++17
+msvc: QMAKE_CXXFLAGS += /utf-8
 INCLUDEPATH += $$PWD
 LIBS += -llzma
+
+# liblzma outside the default search paths (e.g. Windows/vcpkg):
+#   qmake LZMA_DIR=C:/vcpkg/installed/x64-windows
+!isEmpty(LZMA_DIR) {
+    INCLUDEPATH += $$LZMA_DIR/include
+    LIBS = -L$$LZMA_DIR/lib $$LIBS
+}
 
 HEADERS += \
     $$PWD/film.h \

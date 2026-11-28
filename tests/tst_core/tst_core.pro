@@ -1,6 +1,6 @@
 QT += testlib network
 QT -= gui
-CONFIG += console testcase
+CONFIG += console testcase no_testcase_installs
 CONFIG -= app_bundle
 TARGET = tst_core
 include(../../src/core/core.pri)

@@ -33,7 +33,20 @@ SOURCES += \
     settingsdialog.cpp \
     mainwindow.cpp
 
+RESOURCES += ../../resources/resources.qrc
+win32: RC_ICONS = ../../resources/icons/mbmediathek.ico
+win32: QMAKE_TARGET_DESCRIPTION = mbMediathek
+win32: QMAKE_TARGET_PRODUCT = mbMediathek
+
+# "make install" (used by install/debian/build-deb.sh with INSTALL_ROOT)
 unix:!macx {
-    target.path = /usr/local/bin
-    INSTALLS += target
+    isEmpty(PREFIX): PREFIX = /usr/local
+    target.path = $$PREFIX/bin
+    desktop.files = ../../install/linux/mbmediathek.desktop
+    desktop.path = $$PREFIX/share/applications
+    icon.files = ../../resources/icons/mbmediathek.svg
+    icon.path = $$PREFIX/share/icons/hicolor/scalable/apps
+    icon_png.files = ../../resources/icons/mbmediathek.png
+    icon_png.path = $$PREFIX/share/icons/hicolor/256x256/apps
+    INSTALLS += target desktop icon icon_png
 }

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- @VERSION@ and @DATE@ are replaced by build-installer.ps1. -->
+<Package>
+    <DisplayName>mbMediathek</DisplayName>
+    <DisplayName xml:lang="de">mbMediathek</DisplayName>
+    <Description>Search, play and download from the media libraries of public broadcasters.</Description>
+    <Description xml:lang="de">Mediatheken öffentlich-rechtlicher Sender durchsuchen, abspielen und herunterladen.</Description>
+    <Version>@VERSION@</Version>
+    <ReleaseDate>@DATE@</ReleaseDate>
+    <Default>true</Default>
+    <ForcedInstallation>true</ForcedInstallation>
+    <Script>installscript.qs</Script>
+    <Licenses>
+        <License name="GNU General Public License v3" file="license.txt" />
+    </Licenses>
+</Package>

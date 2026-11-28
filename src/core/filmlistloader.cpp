@@ -13,6 +13,7 @@
 #include <QSysInfo>
 #include <QTemporaryFile>
 #include <QtConcurrent/QtConcurrentRun>
+#include <cstring>
 #include <utility>
 
 namespace {

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=mbMediathek
+GenericName=Media library browser
+GenericName[de]=Mediathek-Browser
+Comment=Search, play and download from public broadcaster media libraries
+Comment[de]=Mediatheken öffentlich-rechtlicher Sender durchsuchen, abspielen und herunterladen
+Exec=mbMediathek
+Icon=mbmediathek
+Terminal=false
+Categories=AudioVideo;Video;Network;Qt;
+Keywords=MediathekView;ARD;ZDF;Mediathek;TV;

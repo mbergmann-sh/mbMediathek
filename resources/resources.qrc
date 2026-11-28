@@ -1,0 +1,6 @@
+<RCC>
+    <qresource prefix="/">
+        <file>icons/mbmediathek.svg</file>
+        <file>icons/mbmediathek.png</file>
+    </qresource>
+</RCC>

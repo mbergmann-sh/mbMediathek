@@ -2,6 +2,7 @@
 #include "film.h"
 
 #include <QTimeZone>
+#include <limits>
 
 QString Film::expandUrl(const QString &compressed, const QString &base)
 {

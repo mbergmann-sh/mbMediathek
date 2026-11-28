@@ -5,6 +5,7 @@
 #include <QApplication>
 #include <QCommandLineParser>
 #include <QDir>
+#include <QIcon>
 #include <QLibraryInfo>
 #include <QLocale>
 #include <QSettings>
@@ -52,6 +53,8 @@ int main(int argc, char *argv[])
     QApplication::setApplicationName(QStringLiteral("mbMediathek"));
     QApplication::setOrganizationName(QStringLiteral("mbMediathek"));
     QApplication::setApplicationVersion(QStringLiteral(MBM_VERSION));
+    QApplication::setWindowIcon(QIcon(QStringLiteral(":/icons/mbmediathek.png")));
+    QGuiApplication::setDesktopFileName(QStringLiteral("mbmediathek"));
 
     // Peek at --lang before the parser runs so that --help is translated too.
     QString langOption;

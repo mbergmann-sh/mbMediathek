@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Qt Installer Framework configuration. @VERSION@ is replaced by build-installer.ps1. -->
+<Installer>
+    <Name>mbMediathek</Name>
+    <Version>@VERSION@</Version>
+    <Title>mbMediathek @VERSION@</Title>
+    <Publisher>mbMediathek</Publisher>
+    <ProductUrl>https://github.com/mbergmann-sh/mbmediathek</ProductUrl>
+    <InstallerApplicationIcon>mbmediathek</InstallerApplicationIcon>
+    <InstallerWindowIcon>mbmediathek.png</InstallerWindowIcon>
+    <Logo>mbmediathek.png</Logo>
+    <StartMenuDir>mbMediathek</StartMenuDir>
+    <TargetDir>@ApplicationsDirX64@/mbMediathek</TargetDir>
+    <AdminTargetDir>@ApplicationsDirX64@/mbMediathek</AdminTargetDir>
+    <MaintenanceToolName>mbMediathek-Wartung</MaintenanceToolName>
+    <WizardStyle>Modern</WizardStyle>
+    <WizardDefaultWidth>720</WizardDefaultWidth>
+    <WizardDefaultHeight>520</WizardDefaultHeight>
+    <AllowNonAsciiCharacters>true</AllowNonAsciiCharacters>
+    <AllowSpaceInPath>true</AllowSpaceInPath>
+    <RunProgram>@TargetDir@/mbMediathek.exe</RunProgram>
+    <RunProgramDescription>mbMediathek starten / Launch mbMediathek</RunProgramDescription>
+</Installer>

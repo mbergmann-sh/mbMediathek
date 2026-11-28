@@ -17,22 +17,47 @@ Details und Stand: [doc/FEATURES.md](doc/FEATURES.md).
 
 Leistung (synthetische Liste, 700 000 Filme, 4 Kerne): Einlesen ca. 5 s, ca. 750 MB RAM, Suche 20–150 ms.
 
-## Bauen
+## Sprache / Language
 
-Voraussetzungen: Qt ≥ 6.2 (Core, Network, Concurrent, Widgets, Test), liblzma (xz-utils), C++17-Compiler.
+Die Oberfläche gibt es auf Deutsch und Englisch. Standard ist die Systemsprache; umstellen unter
+*Einstellungen → Allgemein* oder beim Start mit `--lang de` bzw. `--lang en`.
+Übersetzungen liegen in `translations/mbmediathek_de.ts` (Quellsprache Englisch, bearbeitbar mit Qt Linguist).
+
+## Windows-Installer
+
+`install\windows\build-installer.bat` (Doppelklick) bzw. `build-installer.ps1` baut das Programm,
+bereitet es mit **windeployqt** auf und erzeugt mit dem **Qt Installer Framework** ein Setup-Programm in
+`install\Output\mbMediathek-<Version>-win64-setup.exe`.
+
+Benötigt: Qt 6 (MSVC 2022 64-bit) mit Qt Installer Framework (beides über den Qt Maintenance Tool),
+Visual Studio 2022 Build Tools und liblzma, z. B. `vcpkg install liblzma:x64-windows`.
+Pfade lassen sich übergeben: `build-installer.bat -QtDir C:\Qt\6.8.3\msvc2022_64 -LzmaDir C:\vcpkg\installed\x64-windows`.
+
+Automatisch: GitHub Actions (`.github/workflows/build.yml`) baut bei jedem Push den Installer und das
+Debian-Paket; die Dateien stehen unter *Actions → Build → Artifacts*. Bei einem Tag `v*` werden sie an das
+Release gehängt.
+
+## Debian-/Ubuntu-Paket
 
 ```sh
-# Debian/Ubuntu
-sudo apt install qt6-base-dev qmake6 liblzma-dev
+install/debian/build-deb.sh            # installiert fehlende Pakete, baut, testet, packt
+install/debian/build-deb.sh --install  # zusätzlich gleich installieren
+```
+
+Ergebnis: `install/Output/mbmediathek_<Version>_<Arch>.deb`. Abhängigkeiten werden mit `dpkg-shlibdeps`
+ermittelt; VLC und ffmpeg werden empfohlen.
+
+## Selbst bauen
+
+Voraussetzungen: Qt ≥ 6.2 (Core, Network, Concurrent, Widgets, Test, Linguist-Tools), liblzma, C++17-Compiler.
+
+```sh
+sudo apt install qt6-base-dev qmake6 qt6-l10n-tools liblzma-dev
 mkdir build && cd build
 qmake6 ../mbMediathek.pro
 make -j$(nproc)
 ./bin/mbMediathek
 ```
-
-macOS (Homebrew): `brew install qt xz`, dann `qmake ../mbMediathek.pro && make`; ggf.
-`INCLUDEPATH+=$(brew --prefix xz)/include LIBS+=-L$(brew --prefix xz)/lib` an qmake übergeben.
-Windows (MSYS2/MinGW): Pakete `mingw-w64-x86_64-qt6-base` und `mingw-w64-x86_64-xz`.
 
 Zur Laufzeit werden `vlc` (Abspielen) und `ffmpeg` (HLS-Downloads) im `PATH` erwartet; beides ist in den
 Einstellungen änderbar.
