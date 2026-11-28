@@ -16,6 +16,9 @@ QSize badgeSize();
 // Badge for a channel name from the film list (e.g. "ARD", "ARTE.DE"). Cached.
 QIcon icon(const QString &sender);
 
+// Play button for toolbars, readable on light and dark themes.
+QIcon playIcon();
+
 // Short text shown on the badge.
 QString shortLabel(const QString &sender);
 

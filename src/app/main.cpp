@@ -2,6 +2,9 @@
 // Copyright (C) 2026 Michael Bergmann
 #include "appcontext.h"
 #include "mainwindow.h"
+#include "screenfit.h"
+#include "themes.h"
+#include "windowstate.h"
 
 #include <QApplication>
 #include <QCommandLineParser>
@@ -56,6 +59,9 @@ int main(int argc, char *argv[])
     QApplication::setApplicationVersion(QStringLiteral(MBM_VERSION));
     QApplication::setWindowIcon(QIcon(QStringLiteral(":/icons/mbmediathek.png")));
     QGuiApplication::setDesktopFileName(QStringLiteral("mbmediathek"));
+    Themes::init();
+    ScreenFit::install(app);
+    WindowState::install(app);   // after ScreenFit: restore first, then fit to the screen
 
     // Peek at --lang before the parser runs so that --help is translated too.
     QString langOption;

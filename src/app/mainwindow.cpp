@@ -6,9 +6,12 @@
 #include "downloadstab.h"
 #include "filmstab.h"
 #include "listtabs.h"
+#include "sendericons.h"
 #include "settingsdialog.h"
+#include "themes.h"
 
 #include <QAction>
+#include <QActionGroup>
 #include <QApplication>
 #include <QCloseEvent>
 #include <QDesktopServices>
@@ -95,6 +98,7 @@ MainWindow::MainWindow(AppContext *ctx, QWidget *parent) : QMainWindow(parent), 
     restoreGeometry(s.value(QStringLiteral("window/geometry")).toByteArray());
     if (!s.contains(QStringLiteral("window/geometry")))
         resize(1400, 860);
+    restoreState(s.value(QStringLiteral("window/state")).toByteArray());
     m_tabs->setCurrentIndex(s.value(QStringLiteral("window/tab"), 0).toInt());
 
     auto *timer = new QTimer(this);
@@ -119,7 +123,7 @@ void MainWindow::createActions()
     aQuit->setShortcut(QKeySequence::Quit);
     connect(aQuit, &QAction::triggered, this, &QWidget::close);
 
-    auto *aPlay = new QAction(st->standardIcon(QStyle::SP_MediaPlay), tr("Play"), this);
+    auto *aPlay = new QAction(SenderIcons::playIcon(), tr("Play"), this);
     aPlay->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_P));
     connect(aPlay, &QAction::triggered, m_films, &FilmsTab::playSelected);
     auto *aSave = new QAction(st->standardIcon(QStyle::SP_ArrowDown), tr("Save"), this);
@@ -203,6 +207,18 @@ void MainWindow::createActions()
     mDl->addAction(aOpenDir);
     QMenu *mAbos = menuBar()->addMenu(tr("&Subscriptions"));
     mAbos->addAction(aSearchAbos);
+    QMenu *mView = menuBar()->addMenu(tr("&View"));
+    QMenu *mTheme = mView->addMenu(tr("&Theme"));
+    m_themeGroup = new QActionGroup(this);
+    for (const QString &id : Themes::available()) {
+        QAction *t = mTheme->addAction(Themes::displayName(id));
+        t->setCheckable(true);
+        t->setData(id);
+        m_themeGroup->addAction(t);
+        connect(t, &QAction::triggered, this, [id] { Themes::apply(id); });
+    }
+    updateThemeMenu();
+
     QMenu *mHelp = menuBar()->addMenu(tr("&Help"));
     mHelp->addAction(aAbout);
 
@@ -259,8 +275,11 @@ void MainWindow::loadFromFileOrUrl()
     box.exec();
     QString src;
     if (box.clickedButton() == file) {
-        src = QFileDialog::getOpenFileName(this, tr("Film list"), QString(),
+        QSettings s;
+        src = QFileDialog::getOpenFileName(this, tr("Film list"), s.value(QStringLiteral("paths/filmListFile")).toString(),
                                            tr("Film lists (*.xz *.json);;All files (*)"));
+        if (!src.isEmpty())
+            s.setValue(QStringLiteral("paths/filmListFile"), src);
     } else if (box.clickedButton() == url) {
         src = QInputDialog::getText(this, tr("Film list"), tr("URL:"), QLineEdit::Normal,
                                     m_ctx->settings.filmListUrl);
@@ -303,6 +322,13 @@ void MainWindow::updateStatus()
                                                                 QLocale().toString(m_ctx->store.size())));
 }
 
+void MainWindow::updateThemeMenu()
+{
+    const QString cur = Themes::current();
+    for (QAction *a : m_themeGroup->actions())
+        a->setChecked(a->data().toString() == cur);
+}
+
 void MainWindow::openSettings()
 {
     SettingsDialog dlg(m_ctx->settings, m_ctx->store.senders(), this);
@@ -311,6 +337,10 @@ void MainWindow::openSettings()
     const QString oldLanguage = m_ctx->settings.language;
     m_ctx->settings = dlg.result();
     m_ctx->settings.save();
+    if (dlg.theme() != Themes::current()) {
+        Themes::apply(dlg.theme());
+        updateThemeMenu();
+    }
     if (m_ctx->settings.language != oldLanguage)
         QMessageBox::information(this, tr("Language"),
                                  tr("The new language will be used after restarting mbMediathek."));
@@ -379,7 +409,9 @@ void MainWindow::closeEvent(QCloseEvent *e)
         }
     }
     QSettings s;
-    s.setValue(QStringLiteral("window/geometry"), saveGeometry());
+    if (!isFullScreen() && !isMinimized())
+        s.setValue(QStringLiteral("window/geometry"), saveGeometry());
+    s.setValue(QStringLiteral("window/state"), saveState());
     s.setValue(QStringLiteral("window/tab"), m_tabs->currentIndex());
     m_ctx->downloads.stopAll();
     m_ctx->saveAll();

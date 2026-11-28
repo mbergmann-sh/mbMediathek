@@ -1121,7 +1121,7 @@ Das Abspielprogramm kann in den Einstellungen festgelegt werden.</translation>
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/app/mainwindow.cpp" line="+44"/>
+        <location filename="../src/app/mainwindow.cpp" line="+46"/>
         <source>Films</source>
         <translation>Filme</translation>
     </message>
@@ -1157,12 +1157,12 @@ Das Abspielprogramm kann in den Einstellungen festgelegt werden.</translation>
     </message>
     <message>
         <location line="+18"/>
-        <location line="+146"/>
+        <location line="+158"/>
         <source>Load film list</source>
         <translation>Filmliste laden</translation>
     </message>
     <message>
-        <location line="-143"/>
+        <location line="-155"/>
         <source>Reload complete film list</source>
         <translation>Komplette Filmliste neu laden</translation>
     </message>
@@ -1178,12 +1178,12 @@ Das Abspielprogramm kann in den Einstellungen festgelegt werden.</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+254"/>
+        <location line="+278"/>
         <source>Quit</source>
         <translation>Beenden</translation>
     </message>
     <message>
-        <location line="-250"/>
+        <location line="-274"/>
         <source>Play</source>
         <translation>Abspielen</translation>
     </message>
@@ -1269,12 +1269,12 @@ Das Abspielprogramm kann in den Einstellungen festgelegt werden.</translation>
     </message>
     <message>
         <location line="+5"/>
-        <location line="+157"/>
+        <location line="+180"/>
         <source>About mbMediathek</source>
         <translation>Über mbMediathek</translation>
     </message>
     <message>
-        <location line="-153"/>
+        <location line="-176"/>
         <source>Open data folder</source>
         <translation>Datenordner öffnen</translation>
     </message>
@@ -1300,6 +1300,16 @@ Das Abspielprogramm kann in den Einstellungen festgelegt werden.</translation>
     </message>
     <message>
         <location line="+2"/>
+        <source>&amp;View</source>
+        <translation>&amp;Ansicht</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>&amp;Theme</source>
+        <translation>&amp;Erscheinungsbild</translation>
+    </message>
+    <message>
+        <location line="+11"/>
         <source>&amp;Help</source>
         <translation>&amp;Hilfe</translation>
     </message>
@@ -1386,7 +1396,7 @@ Das Abspielprogramm kann in den Einstellungen festgelegt werden.</translation>
         <translation>%1 von %2 Filmen</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+24"/>
         <source>Language</source>
         <translation>Sprache</translation>
     </message>
@@ -1406,7 +1416,7 @@ Das Abspielprogramm kann in den Einstellungen festgelegt werden.</translation>
         <translation>Über Qt</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+20"/>
         <source>%1 downloads are still running. Quit anyway?</source>
         <translation>Es laufen noch %1 Downloads. Trotzdem beenden?</translation>
     </message>
@@ -1427,7 +1437,7 @@ Das Abspielprogramm kann in den Einstellungen festgelegt werden.</translation>
 <context>
     <name>SettingsDialog</name>
     <message>
-        <location filename="../src/app/settingsdialog.cpp" line="+59"/>
+        <location filename="../src/app/settingsdialog.cpp" line="+60"/>
         <source>Settings</source>
         <translation>Einstellungen</translation>
     </message>
@@ -1445,6 +1455,11 @@ Das Abspielprogramm kann in den Einstellungen festgelegt werden.</translation>
         <location line="+1"/>
         <source>&lt;i&gt;A change of language takes effect after restarting the program.&lt;/i&gt;</source>
         <translation>&lt;i&gt;Eine geänderte Sprache wird nach einem Neustart des Programms verwendet.&lt;/i&gt;</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Theme:</source>
+        <translation>Erscheinungsbild:</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -1638,6 +1653,24 @@ Das Abspielprogramm kann in den Einstellungen festgelegt werden.</translation>
     </message>
 </context>
 <context>
+    <name>Themes</name>
+    <message>
+        <location filename="../src/app/themes.cpp" line="+113"/>
+        <source>System default (%1)</source>
+        <translation>Systemstandard (%1)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Dark (AmigaED)</source>
+        <translation>Dark (AmigaED)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Visual Studio Code Dark (AmigaED)</source>
+        <translation>Visual Studio Code Dark (AmigaED)</translation>
+    </message>
+</context>
+<context>
     <name>XzDecoder</name>
     <message>
         <location filename="../src/core/xzdecoder.cpp" line="+15"/>
@@ -1663,7 +1696,7 @@ Das Abspielprogramm kann in den Einstellungen festgelegt werden.</translation>
 <context>
     <name>main</name>
     <message>
-        <location filename="../src/app/main.cpp" line="+72"/>
+        <location filename="../src/app/main.cpp" line="+74"/>
         <source>Search, play and download from broadcaster media libraries</source>
         <translation>Mediatheken durchsuchen, abspielen und herunterladen</translation>
     </message>

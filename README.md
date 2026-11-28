@@ -25,6 +25,16 @@ Die Oberfläche gibt es auf Deutsch und Englisch. Standard ist die Systemsprache
 *Einstellungen → Allgemein* oder beim Start mit `--lang de` bzw. `--lang en`.
 Übersetzungen liegen in `translations/mbmediathek_de.ts` (Quellsprache Englisch, bearbeitbar mit Qt Linguist).
 
+## Erscheinungsbild und gemerkte Einstellungen
+
+Standard ist das Theme **Visual Studio Code Dark** aus AmigaED 4.0 bzw. den Vivia-Programmen; umschaltbar unter
+*Ansicht → Erscheinungsbild* oder in den Einstellungen (auch „Dark“, der Systemstandard und alle Qt-Styles).
+
+Das Programm merkt sich Position und Größe aller Fenster und Dialoge, die Werkzeugleiste, Spaltenbreiten,
+Spaltenreihenfolge und Sortierung aller Tabellen, die Teilung zwischen Filmliste und Beschreibung, den
+geöffneten Reiter, die Filter samt Sender und Thema sowie den zuletzt geöffneten Filmlisten-Ordner. Fenster
+werden an kleine Bildschirme angepasst (z. B. 1366 × 768) und immer vollständig sichtbar geöffnet.
+
 ## Windows-Installer
 
 `install\windows\build-installer.bat` (Doppelklick) bzw. `build-installer.ps1` baut das Programm,

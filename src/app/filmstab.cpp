@@ -112,6 +112,7 @@ FilmsTab::FilmsTab(AppContext *ctx, QWidget *parent) : QWidget(parent), m_ctx(ct
 
     // --- table + info -----------------------------------------------------
     m_table = new QTableView;
+    m_table->setObjectName(QStringLiteral("filmsTable"));
     m_table->setModel(m_model);
     m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_table->setSortingEnabled(true);
@@ -133,6 +134,7 @@ FilmsTab::FilmsTab(AppContext *ctx, QWidget *parent) : QWidget(parent), m_ctx(ct
     m_info->setMinimumHeight(60);
 
     auto *split = new QSplitter(Qt::Vertical);
+    split->setObjectName(QStringLiteral("filmsSplitter"));
     split->addWidget(m_table);
     split->addWidget(m_info);
     split->setStretchFactor(0, 5);
@@ -215,8 +217,13 @@ FilmFilter FilmsTab::currentFilter() const
 void FilmsTab::reloadFilterLists()
 {
     m_updatingLists = true;
-    const QString sender = m_sender->currentText();
-    const QString thema = m_thema->currentText();
+    QString sender = m_sender->currentIndex() > 0 ? m_sender->currentText() : QString();
+    QString thema = m_thema->currentText();
+    if (m_selectionPending && m_ctx->store.size() > 0) {
+        sender = m_savedSender;
+        thema = m_savedThema;
+        m_selectionPending = false;
+    }
     m_sender->clear();
     m_sender->addItem(tr("all"));
     for (const QString &name : m_ctx->store.senders())
@@ -485,6 +492,8 @@ void FilmsTab::saveFilterState() const
     s.setValue(QStringLiteral("hideAd"), m_hideAd->isChecked());
     s.setValue(QStringLiteral("hideSign"), m_hideSign->isChecked());
     s.setValue(QStringLiteral("hideLive"), m_hideLive->isChecked());
+    s.setValue(QStringLiteral("sender"), m_sender->currentIndex() > 0 ? m_sender->currentText() : QString());
+    s.setValue(QStringLiteral("thema"), m_thema->currentText());
     s.endGroup();
 }
 
@@ -506,6 +515,9 @@ void FilmsTab::restoreFilterState()
     m_hideAd->setChecked(s.value(QStringLiteral("hideAd")).toBool());
     m_hideSign->setChecked(s.value(QStringLiteral("hideSign")).toBool());
     m_hideLive->setChecked(s.value(QStringLiteral("hideLive")).toBool());
+    m_savedSender = s.value(QStringLiteral("sender")).toString();
+    m_selectionPending = true;
+    m_savedThema = s.value(QStringLiteral("thema")).toString();
     s.endGroup();
     m_updatingLists = false;
 }

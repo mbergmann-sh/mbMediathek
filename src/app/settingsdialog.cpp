@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Michael Bergmann
 #include "settingsdialog.h"
+#include "themes.h"
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -58,6 +59,7 @@ SettingsDialog::SettingsDialog(const AppSettings &s, const QStringList &senders,
 {
     setWindowTitle(tr("Settings"));
     auto *tabs = new QTabWidget;
+    tabs->setObjectName(QStringLiteral("settingsTabs"));
 
     // General
     {
@@ -70,6 +72,11 @@ SettingsDialog::SettingsDialog(const AppSettings &s, const QStringList &senders,
         m_language->setCurrentIndex(qMax(0, m_language->findData(s.language)));
         f->addRow(tr("Language:"), m_language);
         f->addRow(new QLabel(tr("<i>A change of language takes effect after restarting the program.</i>")));
+        m_theme = new QComboBox;
+        for (const QString &id : Themes::available())
+            m_theme->addItem(Themes::displayName(id), id);
+        m_theme->setCurrentIndex(qMax(0, m_theme->findData(Themes::current())));
+        f->addRow(tr("Theme:"), m_theme);
         tabs->addTab(w, tr("General"));
     }
 
@@ -193,6 +200,11 @@ SettingsDialog::SettingsDialog(const AppSettings &s, const QStringList &senders,
     lay->addWidget(tabs);
     lay->addWidget(buttons);
     resize(720, 560);
+}
+
+QString SettingsDialog::theme() const
+{
+    return m_theme->currentData().toString();
 }
 
 AppSettings SettingsDialog::result() const

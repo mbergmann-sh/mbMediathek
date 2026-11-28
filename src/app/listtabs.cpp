@@ -58,6 +58,7 @@ AbosTab::AbosTab(AppContext *ctx, QWidget *parent) : QWidget(parent), m_ctx(ctx)
     m_table = makeTable({tr("Active"), tr("Name"), tr("Channel"), tr("Topic"),
                          tr("Title"), tr("Topic/title"), tr("Anywhere"),
                          tr("Duration"), tr("Target"), tr("Last download")});
+    m_table->setObjectName(QStringLiteral("abosTable"));
     const int cw[] = {50, 180, 150, 180, 140, 140, 140, 90, 140, 100};
     for (int i = 0; i < 10; ++i)
         m_table->setColumnWidth(i, cw[i]);
@@ -153,6 +154,7 @@ BookmarksTab::BookmarksTab(AppContext *ctx, QWidget *parent) : QWidget(parent), 
     m_table = makeTable({tr("Channel"), tr("Topic"), tr("Title"), tr("Date"),
                          tr("Duration"), tr("Bookmarked on"), tr("Available"),
                          tr("Note")});
+    m_table->setObjectName(QStringLiteral("bookmarksTable"));
     const int cw[] = {150, 200, 320, 90, 70, 90, 80, 200};
     for (int i = 0; i < 8; ++i)
         m_table->setColumnWidth(i, cw[i]);
@@ -282,6 +284,7 @@ BlacklistDialog::BlacklistDialog(AppContext *ctx, QWidget *parent) : QDialog(par
     setWindowTitle(tr("Blacklist"));
     m_table = makeTable({tr("Active"), tr("Channel"), tr("Topic"), tr("Title"),
                          tr("Topic/title")});
+    m_table->setObjectName(QStringLiteral("blacklistTable"));
     m_table->setEditTriggers(QAbstractItemView::DoubleClicked | QAbstractItemView::EditKeyPressed
                              | QAbstractItemView::AnyKeyPressed);
     const int cw[] = {50, 110, 200, 200, 200};

@@ -34,7 +34,7 @@ Style styleFor(const QString &sender)
         {QStringLiteral("3SAT"), {"3sat", 0xc4262e}},
         {QStringLiteral("PHOENIX"), {"phoe", 0x2a8bc9}},
         {QStringLiteral("KIKA"), {"KiKA", 0x6abf2a}},
-        {QStringLiteral("FUNK.NET"), {"funk", 0x333333}},
+        {QStringLiteral("FUNK.NET"), {"funk", 0x6b6b6b}},
         {QStringLiteral("BR"), {"BR", 0x0f6fc6}},
         {QStringLiteral("HR"), {"HR", 0x0b72b5}},
         {QStringLiteral("MDR"), {"MDR", 0x1b5aa6}},
@@ -98,6 +98,32 @@ QPixmap paintBadge(const QString &text, const QColor &color, qreal dpr)
 }
 
 } // namespace
+
+QIcon SenderIcons::playIcon()
+{
+    // Blue play button that stays visible on light and dark themes.
+    QIcon icon;
+    for (int size : {16, 24, 32, 48, 64}) {
+        QPixmap pm(size, size);
+        pm.fill(Qt::transparent);
+        QPainter p(&pm);
+        p.setRenderHint(QPainter::Antialiasing);
+        const qreal m = size * 0.08;
+        p.setPen(Qt::NoPen);
+        p.setBrush(QColor(0x37, 0x94, 0xff));
+        p.drawEllipse(QRectF(m, m, size - 2 * m, size - 2 * m));
+        QPainterPath tri;
+        tri.moveTo(size * 0.40, size * 0.29);
+        tri.lineTo(size * 0.40, size * 0.71);
+        tri.lineTo(size * 0.73, size * 0.50);
+        tri.closeSubpath();
+        p.setBrush(Qt::white);
+        p.drawPath(tri);
+        p.end();
+        icon.addPixmap(pm);
+    }
+    return icon;
+}
 
 QSize SenderIcons::badgeSize()
 {

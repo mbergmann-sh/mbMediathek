@@ -21,6 +21,9 @@ HEADERS += \
     listtabs.h \
     settingsdialog.h \
     sendericons.h \
+    themes.h \
+    screenfit.h \
+    windowstate.h \
     mainwindow.h
 
 SOURCES += \
@@ -33,6 +36,9 @@ SOURCES += \
     listtabs.cpp \
     settingsdialog.cpp \
     sendericons.cpp \
+    themes.cpp \
+    screenfit.cpp \
+    windowstate.cpp \
     mainwindow.cpp
 
 RESOURCES += ../../resources/resources.qrc

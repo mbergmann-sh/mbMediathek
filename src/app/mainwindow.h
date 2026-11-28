@@ -9,6 +9,7 @@ class FilmsTab;
 class DownloadsTab;
 class AbosTab;
 class BookmarksTab;
+class QActionGroup;
 class QLabel;
 class QProgressBar;
 class QTabWidget;
@@ -34,10 +35,12 @@ private:
     void onLoadFinished(bool ok, const QString &message);
     void updateStatus();
     void showAbout();
+    void updateThemeMenu();
 
     AppContext *m_ctx;
     QTabWidget *m_tabs;
     FilmsTab *m_films;
+    QActionGroup *m_themeGroup = nullptr;
     DownloadsTab *m_downloads;
     AbosTab *m_abos;
     BookmarksTab *m_bookmarks;

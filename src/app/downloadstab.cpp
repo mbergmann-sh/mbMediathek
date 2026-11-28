@@ -132,6 +132,7 @@ DownloadsTab::DownloadsTab(AppContext *ctx, QWidget *parent) : QWidget(parent), 
 {
     m_model = new DownloadTableModel(&ctx->downloads, this);
     m_table = new QTableView;
+    m_table->setObjectName(QStringLiteral("downloadsTable"));
     m_table->setIconSize(SenderIcons::badgeSize());
     m_table->setModel(m_model);
     m_table->setSelectionBehavior(QAbstractItemView::SelectRows);

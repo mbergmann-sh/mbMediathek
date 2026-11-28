@@ -67,4 +67,6 @@ private:
         *m_hideTrailer, *m_hideAd, *m_hideSign, *m_onlyLive, *m_hideLive;
     QTimer *m_debounce;
     bool m_updatingLists = false;
+    QString m_savedSender, m_savedThema;   // restored once the film list is loaded
+    bool m_selectionPending = false;
 };
