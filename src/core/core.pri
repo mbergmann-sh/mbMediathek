@@ -3,13 +3,16 @@ QT += core network concurrent
 CONFIG += c++17
 msvc: QMAKE_CXXFLAGS += /utf-8
 INCLUDEPATH += $$PWD
-LIBS += -llzma
-
-# liblzma outside the default search paths (e.g. Windows/vcpkg):
-#   qmake LZMA_DIR=C:/vcpkg/installed/x64-windows
-!isEmpty(LZMA_DIR) {
-    INCLUDEPATH += $$LZMA_DIR/include
-    LIBS = -L$$LZMA_DIR/lib $$LIBS
+# liblzma: bundled in 3rdparty/xz, nothing to install. CONFIG+=system_lzma links the
+# system library instead (optionally with LZMA_DIR=<prefix with include/ and lib/>).
+system_lzma {
+    LIBS += -llzma
+    !isEmpty(LZMA_DIR) {
+        INCLUDEPATH += $$LZMA_DIR/include
+        LIBS = -L$$LZMA_DIR/lib $$LIBS
+    }
+} else {
+    include($$PWD/../../3rdparty/xz/xz.pri)
 }
 
 HEADERS += \

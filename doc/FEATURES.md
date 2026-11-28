@@ -10,7 +10,7 @@ Legende: ✅ umgesetzt · 🟡 vereinfacht umgesetzt · ⏳ offen
 
 | MediathekView | Verhalten | mbMediathek |
 |---|---|---|
-| `FilmListReader` | Komplettliste `https://liste.mediathekview.de/Filmliste-akt.xz` (XZ-komprimiertes JSON) | ✅ Download per `QNetworkAccessManager`, Entpacken per liblzma, Streaming-Parser |
+| `FilmListReader` | Komplettliste `https://liste.mediathekview.de/Filmliste-akt.xz` (XZ-komprimiertes JSON) | ✅ Download per `QNetworkAccessManager`, Entpacken per liblzma (mitgeliefert in 3rdparty/xz), Streaming-Parser |
 | Diff-Liste | `Filmliste-diff.xz`, nur wenn vorhandene Liste nach 07:00 UTC des Tages erstellt wurde; Merge über Identität (Sender, Thema, URL, Website) | ✅ |
 | JSON-Format | Objekt mit Schlüssel `Filmliste` (Metadaten + Feldnamen) und vielen gleichnamigen Schlüsseln `X` mit 20 Feldern; leerer Sender/Thema = wie Vorgänger | ✅ eigener Pull-Parser (QJsonDocument kann doppelte Schlüssel nicht) |
 | URL-Kompression | `url_klein`/`url_hd` als `N|rest` = erste N Zeichen der Normal-URL + rest | ✅ |

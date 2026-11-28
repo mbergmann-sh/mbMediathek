@@ -37,7 +37,7 @@ command -v dpkg >/dev/null && command -v apt-get >/dev/null || die "Dieses Skrip
 
 # --- 1. build dependencies --------------------------------------------------------
 step "Abhängigkeiten prüfen / checking build dependencies"
-BUILD_DEPS=(build-essential qt6-base-dev qt6-base-dev-tools qmake6 qt6-l10n-tools liblzma-dev
+BUILD_DEPS=(build-essential qt6-base-dev qt6-base-dev-tools qmake6 qt6-l10n-tools
             dpkg-dev pkg-config file)
 missing=()
 for p in "${BUILD_DEPS[@]}"; do

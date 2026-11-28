@@ -45,11 +45,9 @@ Gebaut wird mit **Qt 6 und MinGW 13** (64 Bit). Benötigt:
 
 - Qt 6 für „MinGW 64-bit“, dazu unter „Developer and Designer Tools“ **MinGW 13.1.0 64-bit** und das
   **Qt Installer Framework** (alles über das Qt Maintenance Tool, Standardordner `C:\Qt`).
-- liblzma, am einfachsten über MSYS2: `pacman -S mingw-w64-x86_64-xz` (landet in `C:\msys64\mingw64`).
-  Vom Ordner werden nur `lzma.h`, `liblzma.dll.a` und `liblzma-5.dll` verwendet.
 
 Das Skript findet diese Ordner selbst. Wenn nicht, lassen sie sich angeben:
-`build-installer.bat -QtDir C:\Qt\6.8.3\mingw_64 -MingwDir C:\Qt\Tools\mingw1310_64\bin -LzmaDir C:\msys64\mingw64`.
+`build-installer.bat -QtDir C:\Qt\6.8.3\mingw_64 -MingwDir C:\Qt\Tools\mingw1310_64\bin`.
 windeployqt legt die Qt-DLLs und die MinGW-Laufzeit (`libgcc_s_seh-1.dll`, `libstdc++-6.dll`,
 `libwinpthread-1.dll`) mit ins Paket.
 
@@ -65,10 +63,13 @@ ermittelt; VLC und ffmpeg werden empfohlen.
 
 ## Selbst bauen
 
-Voraussetzungen: Qt ≥ 6.2 (Core, Network, Concurrent, Widgets, Test, Linguist-Tools), liblzma, C++17-Compiler.
+Voraussetzungen: Qt ≥ 6.2 (Core, Network, Concurrent, Widgets, Test, Linguist-Tools) und ein C++17-Compiler.
+Sonst wird nichts gebraucht: liblzma (xz 5.6.4, nur der Decoder, Lizenz 0BSD) liegt in `3rdparty/xz` und wird
+mitkompiliert. In Qt Creator einfach `mbMediathek.pro` öffnen und bauen. Wer lieber die System-Bibliothek nimmt:
+`qmake CONFIG+=system_lzma`.
 
 ```sh
-sudo apt install qt6-base-dev qmake6 qt6-l10n-tools liblzma-dev
+sudo apt install qt6-base-dev qmake6 qt6-l10n-tools
 mkdir build && cd build
 qmake6 ../mbMediathek.pro
 make -j$(nproc)
