@@ -208,6 +208,16 @@ void MainWindow::createActions()
     QMenu *mAbos = menuBar()->addMenu(tr("&Subscriptions"));
     mAbos->addAction(aSearchAbos);
     QMenu *mView = menuBar()->addMenu(tr("&View"));
+    const struct { QWidget *page; const char *label; Qt::Key key; } views[] = {
+        {m_films, QT_TR_NOOP("&Films"), Qt::Key_1}, {m_downloads, QT_TR_NOOP("&Downloads"), Qt::Key_2},
+        {m_abos, QT_TR_NOOP("&Subscriptions"), Qt::Key_3}, {m_bookmarks, QT_TR_NOOP("&Bookmarks"), Qt::Key_4}};
+    for (const auto &v : views) {
+        QWidget *page = v.page;
+        QAction *a = mView->addAction(tr(v.label));
+        a->setShortcut(QKeySequence(Qt::CTRL | v.key));
+        connect(a, &QAction::triggered, this, [this, page] { m_tabs->setCurrentWidget(page); page->setFocus(); });
+    }
+    mView->addSeparator();
     QMenu *mTheme = mView->addMenu(tr("&Theme"));
     m_themeGroup = new QActionGroup(this);
     for (const QString &id : Themes::available()) {

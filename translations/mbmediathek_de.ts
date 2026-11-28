@@ -1162,12 +1162,12 @@ Das Abspielprogramm kann in den Einstellungen festgelegt werden.</translation>
     </message>
     <message>
         <location line="+19"/>
-        <location line="+158"/>
+        <location line="+168"/>
         <source>Load film list</source>
         <translation>Filmliste laden</translation>
     </message>
     <message>
-        <location line="-155"/>
+        <location line="-165"/>
         <source>Reload complete film list</source>
         <translation>Komplette Filmliste neu laden</translation>
     </message>
@@ -1183,12 +1183,12 @@ Das Abspielprogramm kann in den Einstellungen festgelegt werden.</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+281"/>
+        <location line="+291"/>
         <source>Quit</source>
         <translation>Beenden</translation>
     </message>
     <message>
-        <location line="-277"/>
+        <location line="-287"/>
         <source>Play</source>
         <translation>Abspielen</translation>
     </message>
@@ -1274,12 +1274,12 @@ Das Abspielprogramm kann in den Einstellungen festgelegt werden.</translation>
     </message>
     <message>
         <location line="+5"/>
-        <location line="+183"/>
+        <location line="+193"/>
         <source>About mbMediathek</source>
         <translation>Über mbMediathek</translation>
     </message>
     <message>
-        <location line="-179"/>
+        <location line="-189"/>
         <source>Open data folder</source>
         <translation>Datenordner öffnen</translation>
     </message>
@@ -1300,16 +1300,32 @@ Das Abspielprogramm kann in den Einstellungen festgelegt werden.</translation>
     </message>
     <message>
         <location line="+4"/>
+        <location line="+5"/>
         <source>&amp;Subscriptions</source>
         <translation>&amp;Abos</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="-3"/>
         <source>&amp;View</source>
         <translation>&amp;Ansicht</translation>
     </message>
     <message>
+        <location line="+2"/>
+        <source>&amp;Films</source>
+        <translation>&amp;Filme</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>&amp;Downloads</source>
+        <translation>&amp;Downloads</translation>
+    </message>
+    <message>
         <location line="+1"/>
+        <source>&amp;Bookmarks</source>
+        <translation>&amp;Merkliste</translation>
+    </message>
+    <message>
+        <location line="+8"/>
         <source>&amp;Theme</source>
         <translation>&amp;Erscheinungsbild</translation>
     </message>
