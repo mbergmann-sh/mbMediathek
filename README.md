@@ -29,9 +29,17 @@ Die Oberfläche gibt es auf Deutsch und Englisch. Standard ist die Systemsprache
 bereitet es mit **windeployqt** auf und erzeugt mit dem **Qt Installer Framework** ein Setup-Programm in
 `install\Output\mbMediathek-<Version>-win64-setup.exe`.
 
-Benötigt: Qt 6 (MSVC 2022 64-bit) mit Qt Installer Framework (beides über den Qt Maintenance Tool),
-Visual Studio 2022 Build Tools und liblzma, z. B. `vcpkg install liblzma:x64-windows`.
-Pfade lassen sich übergeben: `build-installer.bat -QtDir C:\Qt\6.8.3\msvc2022_64 -LzmaDir C:\vcpkg\installed\x64-windows`.
+Gebaut wird mit **Qt 6 und MinGW 13** (64 Bit). Benötigt:
+
+- Qt 6 für „MinGW 64-bit“, dazu unter „Developer and Designer Tools“ **MinGW 13.1.0 64-bit** und das
+  **Qt Installer Framework** (alles über das Qt Maintenance Tool, Standardordner `C:\Qt`).
+- liblzma, am einfachsten über MSYS2: `pacman -S mingw-w64-x86_64-xz` (landet in `C:\msys64\mingw64`).
+  Vom Ordner werden nur `lzma.h`, `liblzma.dll.a` und `liblzma-5.dll` verwendet.
+
+Das Skript findet diese Ordner selbst. Wenn nicht, lassen sie sich angeben:
+`build-installer.bat -QtDir C:\Qt\6.8.3\mingw_64 -MingwDir C:\Qt\Tools\mingw1310_64\bin -LzmaDir C:\msys64\mingw64`.
+windeployqt legt die Qt-DLLs und die MinGW-Laufzeit (`libgcc_s_seh-1.dll`, `libstdc++-6.dll`,
+`libwinpthread-1.dll`) mit ins Paket.
 
 ## Debian-/Ubuntu-Paket
 
