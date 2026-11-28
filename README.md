@@ -37,9 +37,13 @@ werden an kleine Bildschirme angepasst (z. B. 1366 × 768) und immer vollständi
 
 ## Windows-Installer
 
-`install\windows\build-installer.bat` (Doppelklick) bzw. `build-installer.ps1` baut das Programm,
-bereitet es mit **windeployqt** auf und erzeugt mit dem **Qt Installer Framework** ein Setup-Programm in
-`install\Output\mbMediathek-<Version>-win64-setup.exe`.
+**Der Installer entsteht automatisch beim Bauen:** In Qt Creator das Kit „MinGW 64-bit“ und oben links
+**Release** wählen, dann *Erstellen*. Nach dem Linken wird `mbMediathek.exe` mit **windeployqt** aufbereitet
+und mit dem **Qt Installer Framework** zu `install\Output\mbMediathek-<Version>-win64-setup.exe` gepackt
+(im Quellordner). Debug-Builds erzeugen keinen Installer. Abschalten lässt sich das mit
+`CONFIG+=no_installer` in den qmake-Argumenten.
+
+Ohne Qt Creator geht dasselbe mit `install\windows\build-installer.bat` (Doppelklick): baut, testet und packt.
 
 Gebaut wird mit **Qt 6 und MinGW 13** (64 Bit). Benötigt:
 

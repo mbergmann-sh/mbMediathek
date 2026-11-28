@@ -14,6 +14,9 @@
       5. add the license, fill in version and date
       6. binarycreator -> install\Output\mbMediathek-<version>-win64-setup.exe
 
+    A release build in Qt Creator calls this script automatically with -DeployOnly
+    (steps 4-6 only), so building the project in Release mode also creates the installer.
+
     Everything is searched in the usual places of an online Qt installation (C:\Qt), so normally
     no parameters are needed. build-installer.bat calls this script.
 
@@ -29,7 +32,12 @@ param(
     [string]$QtDir = "",
     [string]$MingwDir = "",
     [string]$IfwDir = "",
-    [switch]$SkipTests
+    [switch]$SkipTests,
+    # Called by qmake after linking a release build (see src/app/app.pro): only package the
+    # given mbMediathek.exe, no own build and no tests. A missing Installer Framework is then
+    # only a warning so that the build itself does not fail.
+    [switch]$DeployOnly,
+    [string]$ExePath = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -113,6 +121,10 @@ if (-not $IfwDir) {
     $IfwDir = $candidates | Where-Object { Test-Path (Join-Path $_ "binarycreator.exe") } | Select-Object -First 1
 }
 if (-not $IfwDir -or -not (Test-Path (Join-Path $IfwDir "binarycreator.exe"))) {
+    if ($DeployOnly) {
+        Write-Host "WARNUNG / WARNING: Qt Installer Framework not found, no installer created. Install it with the Qt Maintenance Tool (Developer and Designer Tools)." -ForegroundColor Yellow
+        exit 0
+    }
     Fail "Qt Installer Framework (binarycreator.exe) not found. Install it with the Qt Maintenance Tool or pass -IfwDir."
 }
 $binarycreator = Join-Path $IfwDir "binarycreator.exe"
@@ -127,19 +139,26 @@ $proText = Get-Content (Join-Path $Root "src\app\app.pro") -Raw
 if ($proText -match "(?m)^\s*VERSION\s*=\s*([0-9.]+)") { $Version = $Matches[1] } else { $Version = "0.0.0" }
 Write-Host "   Version:     $Version"
 
+if ($DeployOnly) {
+    if (-not $ExePath -or -not (Test-Path $ExePath)) { Fail "-ExePath not found: $ExePath" }
+    $exe = (Resolve-Path $ExePath).Path
+    $BuildDir = Split-Path (Split-Path $exe)   # <build>\bin\mbMediathek.exe -> <build>
+    $SkipTests = $true
+} else {
 # --- 2. build --------------------------------------------------------------------
 Step "Bauen / building"
 New-Item -ItemType Directory -Force -Path $BuildDir | Out-Null
 Push-Location $BuildDir
 try {
     Run $qmake @((Join-Path $Root "mbMediathek.pro"), "-spec", "win32-g++",
-                 "CONFIG+=release", "CONFIG-=debug_and_release")
+                 "CONFIG+=release", "CONFIG-=debug_and_release", "CONFIG+=no_installer")
     Run $make @("-j$([Environment]::ProcessorCount)")
 } finally { Pop-Location }
 
 $exe = Join-Path $BuildDir "bin\mbMediathek.exe"
 if (-not (Test-Path $exe)) { $exe = Get-ChildItem -Path $BuildDir -Recurse -Filter mbMediathek.exe | Select-Object -First 1 -ExpandProperty FullName }
 if (-not $exe -or -not (Test-Path $exe)) { Fail "mbMediathek.exe was not built" }
+}
 
 # --- 3. tests --------------------------------------------------------------------
 if (-not $SkipTests) {

@@ -60,3 +60,13 @@ unix:!macx {
     icon_png.path = $$PREFIX/share/icons/hicolor/256x256/apps
     INSTALLS += target desktop icon icon_png
 }
+
+# Windows release build: create the installer right after linking
+# (windeployqt + Qt Installer Framework -> install/Output/mbMediathek-<version>-win64-setup.exe).
+# Skip with: qmake CONFIG+=no_installer
+win32:CONFIG(release, debug|release):!no_installer {
+    MBM_INSTALLER_PS1 = $$shell_path($$clean_path($$PWD/../../install/windows/build-installer.ps1))
+    MBM_EXE = $$shell_path($$clean_path($$DESTDIR/$${TARGET}.exe))
+    QMAKE_POST_LINK += powershell -NoProfile -ExecutionPolicy Bypass -File $$shell_quote($$MBM_INSTALLER_PS1) \
+        -DeployOnly -QtDir $$shell_quote($$shell_path($$[QT_INSTALL_PREFIX])) -ExePath $$shell_quote($$MBM_EXE)
+}
