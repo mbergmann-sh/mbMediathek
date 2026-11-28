@@ -37,6 +37,7 @@ private slots:
     void historyRoundtrip();
     void directDownload();
     void ffmpegDownload();
+    void prepareAndEditDownload();
 };
 
 static QString dataPath(const char *name) { return QStringLiteral(TEST_DATA_DIR "/") + QLatin1String(name); }
@@ -410,4 +411,58 @@ void TstCore::ffmpegDownload()
 }
 
 QTEST_GUILESS_MAIN(TstCore)
+
+void TstCore::prepareAndEditDownload()
+{
+    QTemporaryDir dir;
+    AppSettings s;
+    s.downloadDir = dir.filePath(QStringLiteral("default"));
+    s.fileNamePattern = QStringLiteral("%t-%T");
+    s.downloadSubtitles = true;
+    QNetworkAccessManager nam;
+    DownloadManager dm(&nam, &s, nullptr);
+
+    Film f;
+    f.sender = QStringLiteral("ZDF");
+    f.thema = QStringLiteral("Doku");
+    f.title = QStringLiteral("Berge");
+    f.url = QStringLiteral("http://127.0.0.1:1/berge.mp4");
+    f.urlHd = QStringLiteral("19|berge_hd.mp4");
+    f.urlSubtitle = QStringLiteral("http://127.0.0.1:1/berge.xml");
+
+    // the dialog prepares an item, changes folder/name/options, then adds it
+    DownloadItem it = dm.prepareFilm(f, Resolution::High);
+    QCOMPARE(it.url, QStringLiteral("http://127.0.0.1:1/berge_hd.mp4"));
+    QCOMPARE(it.fileName, QStringLiteral("Doku-Berge.mp4"));
+    QCOMPARE(it.targetDir, s.downloadDir);
+    QVERIFY(it.saveSubtitle);
+    it.targetDir = dir.filePath(QStringLiteral("chosen"));
+    it.fileName = QStringLiteral("Mein Film.mp4");
+    it.saveSubtitle = false;
+    const int id = dm.addItem(it, false);
+    QVERIFY(id > 0);
+    QCOMPARE(dm.at(dm.rowOf(id)).targetPath(), dir.filePath(QStringLiteral("chosen/Mein Film.mp4")));
+
+    // "Change download": a partial file moves along
+    QDir().mkpath(dir.filePath(QStringLiteral("chosen")));
+    QFile part(dir.filePath(QStringLiteral("chosen/Mein Film.mp4.part")));
+    QVERIFY(part.open(QIODevice::WriteOnly));
+    part.write("12345");
+    part.close();
+    QVERIFY(dm.edit(id, dir.filePath(QStringLiteral("other")), QStringLiteral("Neu.mp4"), true, true));
+    const DownloadItem &e = dm.at(dm.rowOf(id));
+    QCOMPARE(e.targetPath(), dir.filePath(QStringLiteral("other/Neu.mp4")));
+    QVERIFY(e.saveSubtitle && e.writeInfo);
+    QVERIFY(QFileInfo::exists(dir.filePath(QStringLiteral("other/Neu.mp4.part"))));
+    QVERIFY(!QFileInfo::exists(dir.filePath(QStringLiteral("chosen/Mein Film.mp4.part"))));
+
+    // options survive saving and loading the download list
+    const QString listPath = dir.filePath(QStringLiteral("downloads.json"));
+    QVERIFY(dm.save(listPath));
+    s.downloadSubtitles = false;
+    DownloadManager dm2(&nam, &s, nullptr);
+    QVERIFY(dm2.load(listPath));
+    QVERIFY(dm2.at(0).saveSubtitle && dm2.at(0).writeInfo);
+}
+
 #include "tst_core.moc"

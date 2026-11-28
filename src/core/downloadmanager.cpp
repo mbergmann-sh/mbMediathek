@@ -107,6 +107,30 @@ bool DownloadManager::containsUrl(const QString &url) const
 int DownloadManager::addFilm(const Film &film, Resolution res, const QString &aboName, const QString &subDir,
                              bool start)
 {
+    return addItem(prepareFilm(film, res, aboName, subDir), start);
+}
+
+QString DownloadManager::fileNameFor(const Film &film, Resolution res) const
+{
+    const QString url = film.urlFor(res);
+    const int maxLen = m_settings->limitFieldLength ? m_settings->maxFieldLength : 0;
+    QString name = FileNameBuilder::build(m_settings->fileNamePattern, film, url, maxLen);
+    const QString suffix = QFileInfo(name).suffix().toLower();
+    if (isHls(url)) {
+        if (suffix == QLatin1String("m3u8"))
+            name.chop(5); // ".m3u8"
+        const QString rest = QFileInfo(name).suffix().toLower();
+        if (rest != QLatin1String("mp4") && rest != QLatin1String("mkv") && rest != QLatin1String("ts"))
+            name += QStringLiteral(".mp4");
+    } else if (suffix.isEmpty() || suffix == QLatin1String("---")) {
+        name += QStringLiteral(".mp4");
+    }
+    return name;
+}
+
+DownloadItem DownloadManager::prepareFilm(const Film &film, Resolution res, const QString &aboName,
+                                          const QString &subDir) const
+{
     DownloadItem item;
     item.sender = film.sender;
     item.thema = film.thema;
@@ -119,19 +143,9 @@ int DownloadManager::addFilm(const Film &film, Resolution res, const QString &ab
     item.durationSecs = film.durationSecs;
     item.aboName = aboName;
     item.type = isHls(item.url) ? DownloadItem::Type::Ffmpeg : DownloadItem::Type::Direct;
-
-    const int maxLen = m_settings->limitFieldLength ? m_settings->maxFieldLength : 0;
-    QString name = FileNameBuilder::build(m_settings->fileNamePattern, film, item.url, maxLen);
-    const QString suffix = QFileInfo(name).suffix().toLower();
-    if (item.type == DownloadItem::Type::Ffmpeg) {
-        if (suffix == QLatin1String("m3u8"))
-            name.chop(5); // ".m3u8"
-        if (suffix != QLatin1String("mp4") && suffix != QLatin1String("mkv") && suffix != QLatin1String("ts"))
-            name += QStringLiteral(".mp4");
-    } else if (suffix.isEmpty() || suffix == QLatin1String("---")) {
-        name += QStringLiteral(".mp4");
-    }
-    item.fileName = name;
+    item.fileName = fileNameFor(film, res);
+    item.saveSubtitle = m_settings->downloadSubtitles;
+    item.writeInfo = m_settings->writeInfoFile;
 
     QString dir = m_settings->downloadDir.isEmpty() ? AppSettings::defaultDownloadDir() : m_settings->downloadDir;
     if (!aboName.isEmpty() && m_settings->aboSubfolderPerAbo) {
@@ -141,7 +155,7 @@ int DownloadManager::addFilm(const Film &film, Resolution res, const QString &ab
         dir = QFileInfo(subDir).isAbsolute() ? subDir : QDir(dir).filePath(subDir);
     }
     item.targetDir = dir;
-    return addItem(item, start);
+    return item;
 }
 
 int DownloadManager::addItem(DownloadItem item, bool start)
@@ -203,6 +217,29 @@ void DownloadManager::stop(int id)
         it->state = DownloadItem::State::Stopped;
         notify(id);
     }
+}
+
+bool DownloadManager::edit(int id, const QString &targetDir, const QString &fileName, bool saveSubtitle,
+                           bool writeInfo)
+{
+    DownloadItem *it = find(id);
+    if (!it || m_jobs.contains(id) || it->state == DownloadItem::State::Running
+        || it->state == DownloadItem::State::Finished)
+        return false;
+    const QString oldPart = it->targetPath() + QStringLiteral(".part");
+    it->targetDir = targetDir;
+    it->fileName = fileName;
+    it->saveSubtitle = saveSubtitle;
+    it->writeInfo = writeInfo;
+    const QString newPart = it->targetPath() + QStringLiteral(".part");
+    if (oldPart != newPart && QFileInfo::exists(oldPart)) {
+        QDir().mkpath(it->targetDir);
+        QFile::remove(newPart);
+        if (!QFile::rename(oldPart, newPart))
+            it->bytesDone = 0; // could not move: start again from the beginning
+    }
+    notify(id);
+    return true;
 }
 
 void DownloadManager::remove(int id)
@@ -559,9 +596,9 @@ void DownloadManager::postProcess(DownloadItem &item)
 {
     if (!item.aboName.isEmpty() && m_aboHistory)
         m_aboHistory->add(item.url, item.thema + QStringLiteral(" - ") + item.title);
-    if (m_settings->writeInfoFile)
+    if (item.writeInfo)
         writeInfoFile(item);
-    if (m_settings->downloadSubtitles && !item.subtitleUrl.isEmpty())
+    if (item.saveSubtitle && !item.subtitleUrl.isEmpty())
         fetchSubtitle(item);
 }
 
@@ -635,6 +672,8 @@ bool DownloadManager::load(const QString &path)
         it.targetDir = o.value(QLatin1String("targetDir")).toString();
         it.fileName = o.value(QLatin1String("fileName")).toString();
         it.aboName = o.value(QLatin1String("aboName")).toString();
+        it.saveSubtitle = o.value(QLatin1String("subtitle")).toBool(m_settings->downloadSubtitles);
+        it.writeInfo = o.value(QLatin1String("infoFile")).toBool(m_settings->writeInfoFile);
         it.type = o.value(QLatin1String("type")).toString() == QLatin1String("ffmpeg") ? DownloadItem::Type::Ffmpeg
                                                                                          : DownloadItem::Type::Direct;
         it.added = QDateTime::fromString(o.value(QLatin1String("added")).toString(), Qt::ISODate);
@@ -672,6 +711,8 @@ bool DownloadManager::save(const QString &path) const
             {QStringLiteral("targetDir"), it->targetDir},
             {QStringLiteral("fileName"), it->fileName},
             {QStringLiteral("aboName"), it->aboName},
+            {QStringLiteral("subtitle"), it->saveSubtitle},
+            {QStringLiteral("infoFile"), it->writeInfo},
             {QStringLiteral("type"), it->type == DownloadItem::Type::Ffmpeg ? QStringLiteral("ffmpeg") : QStringLiteral("direct")},
             {QStringLiteral("added"), it->added.toString(Qt::ISODate)},
             {QStringLiteral("finished"), it->state == DownloadItem::State::Finished},

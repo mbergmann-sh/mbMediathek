@@ -50,6 +50,7 @@ private:
     void updateDescription();
     void showContextMenu(const QPoint &pos);
     void saveFilterState() const;
+    void saveSelected(bool forceDialog);
     void restoreFilterState();
 
     AppContext *m_ctx;

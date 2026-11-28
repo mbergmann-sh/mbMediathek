@@ -55,7 +55,9 @@ Legende: ✅ umgesetzt · 🟡 vereinfacht umgesetzt · ⏳ offen
 | Infodatei (.txt) mitspeichern | ✅ |
 | Download-Liste persistent | ✅ |
 | Bandbreitenbegrenzung | ✅ (gesamt, kB/s, nur direkte Downloads) |
-| JDownloader-Export, Ziel-Dialog mit Speicherplatzprüfung | ⏳ |
+| Dialog „Film speichern“: Qualität mit Dateigrößen (HEAD-Abfrage), Zielordner mit Verlauf und Auswahl, Dateiname, freier Speicher mit Warnung, Untertitel, Infodatei, sofort starten; auch für mehrere Filme | ✅ |
+| „Download ändern …“ (Ordner, Name, Optionen; .part-Datei wird mitverschoben) | ✅ |
+| JDownloader-Export | ⏳ |
 
 ## 5. Abos
 

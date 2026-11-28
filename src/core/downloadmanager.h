@@ -36,6 +36,8 @@ public:
     QString targetDir;
     QString fileName;
     QString aboName;           // non-empty for abo downloads
+    bool saveSubtitle = false; // fetch the subtitle file after the download
+    bool writeInfo = false;    // write a .txt info file next to the film
     Type type = Type::Direct;
     State state = State::Queued;
     QDateTime added;
@@ -69,11 +71,20 @@ public:
     // or 0 if a download for the URL already exists.
     int addFilm(const Film &film, Resolution res, const QString &aboName = QString(),
                 const QString &subDir = QString(), bool start = true);
+    // Fills a download for the film with target folder, file name and options from the
+    // settings, without adding it (used by the "Save film" dialog).
+    DownloadItem prepareFilm(const Film &film, Resolution res, const QString &aboName = QString(),
+                             const QString &subDir = QString()) const;
+    // File name for the film in the given resolution according to the settings.
+    QString fileNameFor(const Film &film, Resolution res) const;
     int addItem(DownloadItem item, bool start = true);
     bool containsUrl(const QString &url) const;
 
     void start(int id);
     void stop(int id);
+    // Changes folder, file name and options of a download that is not running or finished.
+    // A partly downloaded file (.part) is moved along. Returns false if not possible.
+    bool edit(int id, const QString &targetDir, const QString &fileName, bool saveSubtitle, bool writeInfo);
     void remove(int id);
     void startAll();
     void stopAll();

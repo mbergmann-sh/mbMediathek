@@ -156,6 +156,8 @@ SettingsDialog::SettingsDialog(const AppSettings &s, const QStringList &senders,
         m_bandwidth->setSpecialValueText(tr("unlimited"));
         m_subtitles = check(tr("Download subtitles (TTML is additionally converted to SRT)"), s.downloadSubtitles);
         m_infoFile = check(tr("Save info file (.txt) with description"), s.writeInfoFile);
+        m_showSaveDialog = check(tr("Show the \"Save film\" dialog (quality, folder, file name) before each download"),
+                                 s.showSaveDialog);
         m_aboSubfolder = check(tr("Save subscription downloads in their own subfolder"), s.aboSubfolderPerAbo);
         f->addRow(tr("Target folder:"), withBrowse(m_dir, this, true));
         f->addRow(tr("File name:"), m_pattern);
@@ -169,6 +171,7 @@ SettingsDialog::SettingsDialog(const AppSettings &s, const QStringList &senders,
         f->addRow(tr("Bandwidth:"), m_bandwidth);
         f->addRow(m_subtitles);
         f->addRow(m_infoFile);
+        f->addRow(m_showSaveDialog);
         f->addRow(m_aboSubfolder);
         tabs->addTab(w, tr("Downloads"));
     }
@@ -235,6 +238,7 @@ AppSettings SettingsDialog::result() const
     s.bandwidthLimitKBs = m_bandwidth->value();
     s.downloadSubtitles = m_subtitles->isChecked();
     s.writeInfoFile = m_infoFile->isChecked();
+    s.showSaveDialog = m_showSaveDialog->isChecked();
     s.aboSubfolderPerAbo = m_aboSubfolder->isChecked();
     s.searchAbosAfterLoad = m_searchAbos->isChecked();
     s.autoStartAboDownloads = m_autoStartAbos->isChecked();

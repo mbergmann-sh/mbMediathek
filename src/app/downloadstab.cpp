@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Michael Bergmann
 #include "downloadstab.h"
+#include "savefilmdialog.h"
 #include "sendericons.h"
 
 #include "appcontext.h"
@@ -213,6 +214,10 @@ void DownloadsTab::showContextMenu(const QPoint &pos)
     menu.addAction(tr("Start"), this, [this] { for (int id : selectedIds()) m_ctx->downloads.start(id); });
     menu.addAction(tr("Stop"), this, [this] { for (int id : selectedIds()) m_ctx->downloads.stop(id); });
     menu.addAction(tr("Remove"), this, [this] { for (int id : selectedIds()) m_ctx->downloads.remove(id); });
+    QAction *change = menu.addAction(tr("Change download …"), this, [this, it] {
+        SaveFilmDialog::editDownload(m_ctx, it.id, this);
+    });
+    change->setEnabled(it.state != DownloadItem::State::Running && it.state != DownloadItem::State::Finished);
     menu.addSeparator();
     menu.addAction(tr("Play"), this, &DownloadsTab::playFile);
     menu.addAction(tr("Open folder"), this, &DownloadsTab::openFolder);

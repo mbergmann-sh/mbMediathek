@@ -24,6 +24,7 @@ HEADERS += \
     themes.h \
     screenfit.h \
     windowstate.h \
+    savefilmdialog.h \
     mainwindow.h
 
 SOURCES += \
@@ -39,6 +40,7 @@ SOURCES += \
     themes.cpp \
     screenfit.cpp \
     windowstate.cpp \
+    savefilmdialog.cpp \
     mainwindow.cpp
 
 RESOURCES += ../../resources/resources.qrc

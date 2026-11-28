@@ -117,7 +117,7 @@
 <context>
     <name>AbosTab</name>
     <message>
-        <location filename="../src/app/listtabs.cpp" line="+58"/>
+        <location filename="../src/app/listtabs.cpp" line="+59"/>
         <source>Active</source>
         <translation>Aktiv</translation>
     </message>
@@ -167,7 +167,7 @@
         <translation>Letzter Download</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+7"/>
         <source>New subscription …</source>
         <translation>Neues Abo …</translation>
     </message>
@@ -230,7 +230,7 @@
 <context>
     <name>BlacklistDialog</name>
     <message>
-        <location line="+149"/>
+        <location line="+150"/>
         <source>Blacklist</source>
         <translation>Blacklist</translation>
     </message>
@@ -260,7 +260,7 @@
         <translation>Thema/Titel</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+10"/>
         <source>Use blacklist</source>
         <translation>Blacklist verwenden</translation>
     </message>
@@ -318,7 +318,7 @@
 <context>
     <name>BookmarksTab</name>
     <message>
-        <location line="-210"/>
+        <location line="-212"/>
         <source>Channel</source>
         <translation>Sender</translation>
     </message>
@@ -354,7 +354,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <location line="+117"/>
+        <location line="+118"/>
         <source>Note</source>
         <translation>Notiz</translation>
     </message>
@@ -446,7 +446,7 @@
 <context>
     <name>DownloadManager</name>
     <message>
-        <location line="+246"/>
+        <location line="+283"/>
         <source>Cannot create target folder</source>
         <translation>Zielordner kann nicht angelegt werden</translation>
     </message>
@@ -517,7 +517,7 @@ Zeit:        %2
 <context>
     <name>DownloadTableModel</name>
     <message>
-        <location filename="../src/app/downloadstab.cpp" line="+83"/>
+        <location filename="../src/app/downloadstab.cpp" line="+84"/>
         <source>No.</source>
         <translation>Nr</translation>
     </message>
@@ -580,7 +580,7 @@ Zeit:        %2
 <context>
     <name>DownloadsTab</name>
     <message>
-        <location line="+28"/>
+        <location line="+29"/>
         <location line="+60"/>
         <source>Start</source>
         <translation>Starten</translation>
@@ -619,18 +619,23 @@ Zeit:        %2
     </message>
     <message>
         <location line="+1"/>
-        <location line="+56"/>
+        <location line="+60"/>
         <source>Open folder</source>
         <translation>Ordner öffnen</translation>
     </message>
     <message>
-        <location line="-22"/>
-        <location line="+21"/>
+        <location line="-26"/>
+        <location line="+25"/>
         <source>Play</source>
         <translation>Abspielen</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="-5"/>
+        <source>Change download …</source>
+        <translation>Download ändern …</translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>Copy URL</source>
         <translation>URL kopieren</translation>
     </message>
@@ -810,7 +815,7 @@ Zeit:        %2
 <context>
     <name>FilmsTab</name>
     <message>
-        <location filename="../src/app/filmstab.cpp" line="+50"/>
+        <location filename="../src/app/filmstab.cpp" line="+51"/>
         <source>Search … (comma = or, #: = regular expression)</source>
         <translation>Suchen … (Komma = oder, #: = regulärer Ausdruck)</translation>
     </message>
@@ -852,12 +857,12 @@ Zeit:        %2
     </message>
     <message>
         <location line="+1"/>
-        <location line="+151"/>
+        <location line="+158"/>
         <source>all</source>
         <translation>alle</translation>
     </message>
     <message>
-        <location line="-148"/>
+        <location line="-155"/>
         <source>New only</source>
         <translation>Nur neue</translation>
     </message>
@@ -937,7 +942,7 @@ Zeit:        %2
         <translation>Zeitraum:</translation>
     </message>
     <message>
-        <location line="+185"/>
+        <location line="+192"/>
         <source>%1 min</source>
         <translation>%1 min</translation>
     </message>
@@ -958,13 +963,13 @@ Zeit:        %2
     </message>
     <message>
         <location line="+11"/>
-        <location line="+84"/>
+        <location line="+93"/>
         <location line="+10"/>
         <source>Play</source>
         <translation>Abspielen</translation>
     </message>
     <message>
-        <location line="-93"/>
+        <location line="-102"/>
         <source>
 
 The player can be configured in the settings.</source>
@@ -978,7 +983,7 @@ Das Abspielprogramm kann in den Einstellungen festgelegt werden.</translation>
         <translation>Abspielen: %1</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+18"/>
         <source>%1 download(s) created</source>
         <translation>%1 Download(s) angelegt</translation>
     </message>
@@ -1029,13 +1034,13 @@ Das Abspielprogramm kann in den Einstellungen festgelegt werden.</translation>
     </message>
     <message>
         <location line="+9"/>
-        <source>Save</source>
-        <translation>Speichern</translation>
+        <source>Save …</source>
+        <translation>Speichern …</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Save in …</source>
-        <translation>Speichern in …</translation>
+        <source>Save directly in</source>
+        <translation>Direkt speichern in</translation>
     </message>
     <message>
         <location line="+6"/>
@@ -1121,7 +1126,7 @@ Das Abspielprogramm kann in den Einstellungen festgelegt werden.</translation>
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/app/mainwindow.cpp" line="+46"/>
+        <location filename="../src/app/mainwindow.cpp" line="+47"/>
         <source>Films</source>
         <translation>Filme</translation>
     </message>
@@ -1156,7 +1161,7 @@ Das Abspielprogramm kann in den Einstellungen festgelegt werden.</translation>
         <translation>Download fehlgeschlagen: %1</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+19"/>
         <location line="+158"/>
         <source>Load film list</source>
         <translation>Filmliste laden</translation>
@@ -1178,12 +1183,12 @@ Das Abspielprogramm kann in den Einstellungen festgelegt werden.</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+278"/>
+        <location line="+281"/>
         <source>Quit</source>
         <translation>Beenden</translation>
     </message>
     <message>
-        <location line="-274"/>
+        <location line="-277"/>
         <source>Play</source>
         <translation>Abspielen</translation>
     </message>
@@ -1269,12 +1274,12 @@ Das Abspielprogramm kann in den Einstellungen festgelegt werden.</translation>
     </message>
     <message>
         <location line="+5"/>
-        <location line="+180"/>
+        <location line="+183"/>
         <source>About mbMediathek</source>
         <translation>Über mbMediathek</translation>
     </message>
     <message>
-        <location line="-176"/>
+        <location line="-179"/>
         <source>Open data folder</source>
         <translation>Datenordner öffnen</translation>
     </message>
@@ -1344,19 +1349,19 @@ Das Abspielprogramm kann in den Einstellungen festgelegt werden.</translation>
         <translation>URL …</translation>
     </message>
     <message>
+        <location line="+6"/>
         <location line="+5"/>
-        <location line="+3"/>
         <location line="+13"/>
         <source>Film list</source>
         <translation>Filmliste</translation>
     </message>
     <message>
-        <location line="-15"/>
+        <location line="-17"/>
         <source>Film lists (*.xz *.json);;All files (*)</source>
         <translation>Filmlisten (*.xz *.json);;Alle Dateien (*)</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>URL:</source>
         <translation>URL:</translation>
     </message>
@@ -1435,6 +1440,196 @@ Das Abspielprogramm kann in den Einstellungen festgelegt werden.</translation>
     </message>
 </context>
 <context>
+    <name>SaveFilmDialog</name>
+    <message>
+        <location filename="../src/app/savefilmdialog.cpp" line="+66"/>
+        <source>Save film</source>
+        <translation>Film speichern</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+0"/>
+        <source>Save %n film(s)</source>
+        <translation>
+            <numerusform>%n Film speichern</numerusform>
+            <numerusform>%n Filme speichern</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+18"/>
+        <source>&lt;b&gt;%n film(s)&lt;/b&gt;</source>
+        <translation>
+            <numerusform>&lt;b&gt;%n Film&lt;/b&gt;</numerusform>
+            <numerusform>&lt;b&gt;%n Filme&lt;/b&gt;</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Quality</source>
+        <translation>Qualität</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Highest quality (HD)</source>
+        <translation>Höchste Qualität (HD)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>High quality</source>
+        <translation>Hohe Qualität</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Low quality</source>
+        <translation>Niedrige Qualität</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>not available</source>
+        <translation>nicht vorhanden</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Save to</source>
+        <translation>Speichern in</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Choose folder …</source>
+        <translation>Ordner wählen …</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Clear the list of used folders</source>
+        <translation>Liste der benutzten Ordner löschen</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Folder:</source>
+        <translation>Zielordner:</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>File name:</source>
+        <translation>Dateiname:</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>File names:</source>
+        <translation>Dateinamen:</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>from the pattern in the settings (%1)</source>
+        <translation>nach dem Muster aus den Einstellungen (%1)</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Free space:</source>
+        <translation>Freier Speicher:</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Options</source>
+        <translation>Optionen</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Save subtitles</source>
+        <translation>Untertitel speichern</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Save subtitles (none available)</source>
+        <translation>Untertitel speichern (keine vorhanden)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Create info file (.txt) with the description</source>
+        <translation>Infodatei (.txt) mit der Beschreibung anlegen</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Start download immediately</source>
+        <translation>Download sofort starten</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Save</source>
+        <translation>Speichern</translation>
+    </message>
+    <message>
+        <location line="+91"/>
+        <source>together about %1</source>
+        <translation>zusammen etwa %1</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>stream (size unknown)</source>
+        <translation>Stream (Größe unbekannt)</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>determining size …</source>
+        <translation>Größe wird ermittelt …</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>size unknown</source>
+        <translation>Größe unbekannt</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>no folder chosen</source>
+        <translation>kein Ordner gewählt</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>unknown</source>
+        <translation>unbekannt</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>not enough space for %1!</source>
+        <translation>zu wenig Platz für %1!</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>A file with this name already exists. The download gets a new name (… (1)).</source>
+        <translation>Eine Datei mit diesem Namen gibt es schon. Der Download bekommt einen neuen Namen (… (1)).</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Target folder</source>
+        <translation>Zielordner</translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>Please choose a target folder.</source>
+        <translation>Bitte einen Zielordner wählen.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Please enter a file name.</source>
+        <translation>Bitte einen Dateinamen eingeben.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>The folder %1 cannot be created.</source>
+        <translation>Der Ordner %1 kann nicht angelegt werden.</translation>
+    </message>
+    <message>
+        <location line="+71"/>
+        <location line="+15"/>
+        <source>Change download</source>
+        <translation>Download ändern</translation>
+    </message>
+    <message>
+        <location line="-14"/>
+        <source>Running or finished downloads cannot be changed. Stop the download first.</source>
+        <translation>Laufende oder fertige Downloads lassen sich nicht ändern. Bitte den Download zuerst stoppen.</translation>
+    </message>
+</context>
+<context>
     <name>SettingsDialog</name>
     <message>
         <location filename="../src/app/settingsdialog.cpp" line="+60"/>
@@ -1442,7 +1637,7 @@ Das Abspielprogramm kann in den Einstellungen festgelegt werden.</translation>
         <translation>Einstellungen</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+9"/>
         <source>System language</source>
         <translation>Systemsprache</translation>
     </message>
@@ -1603,6 +1798,11 @@ Das Abspielprogramm kann in den Einstellungen festgelegt werden.</translation>
     </message>
     <message>
         <location line="+1"/>
+        <source>Show the &quot;Save film&quot; dialog (quality, folder, file name) before each download</source>
+        <translation>Vor jedem Download den Dialog „Film speichern“ (Qualität, Ordner, Dateiname) zeigen</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Save subscription downloads in their own subfolder</source>
         <translation>Abo-Downloads in eigenen Unterordner speichern</translation>
     </message>
@@ -1632,7 +1832,7 @@ Das Abspielprogramm kann in den Einstellungen festgelegt werden.</translation>
         <translation>Bandbreite:</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+5"/>
         <source>Downloads</source>
         <translation>Downloads</translation>
     </message>
@@ -1696,7 +1896,7 @@ Das Abspielprogramm kann in den Einstellungen festgelegt werden.</translation>
 <context>
     <name>main</name>
     <message>
-        <location filename="../src/app/main.cpp" line="+74"/>
+        <location filename="../src/app/main.cpp" line="+78"/>
         <source>Search, play and download from broadcaster media libraries</source>
         <translation>Mediatheken durchsuchen, abspielen und herunterladen</translation>
     </message>

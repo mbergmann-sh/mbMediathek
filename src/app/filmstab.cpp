@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Michael Bergmann
 #include "filmstab.h"
+#include "savefilmdialog.h"
 #include "sendericons.h"
 
 #include "abodialog.h"
@@ -322,10 +323,19 @@ void FilmsTab::playSelected()
 
 void FilmsTab::downloadSelected()
 {
-    int n = 0;
+    saveSelected(false);
+}
+
+void FilmsTab::saveSelected(bool forceDialog)
+{
+    QVector<Film> films;
     for (int fi : selectedFilms())
-        if (m_ctx->download(m_ctx->store.at(fi), m_ctx->settings.resolution) > 0)
-            ++n;
+        films << m_ctx->store.at(fi);
+    if (films.isEmpty())
+        return;
+    const int n = SaveFilmDialog::saveFilms(m_ctx, films, this, forceDialog);
+    if (n < 0)
+        return;
     emit statusMessage(n > 0 ? tr("%1 download(s) created").arg(n)
                              : tr("Download already exists"));
 }
@@ -411,8 +421,8 @@ void FilmsTab::showContextMenu(const QPoint &pos)
                 QMessageBox::warning(this, tr("Play"), err);
         });
     }
-    menu.addAction(tr("Save"), this, &FilmsTab::downloadSelected);
-    QMenu *saveIn = menu.addMenu(tr("Save in …"));
+    menu.addAction(tr("Save …"), this, [this] { saveSelected(true); });
+    QMenu *saveIn = menu.addMenu(tr("Save directly in"));
     for (const auto &r : res) {
         Resolution rr = r.r;
         saveIn->addAction(tr(r.label), this, [this, fi, rr] { m_ctx->download(m_ctx->store.at(fi), rr); });

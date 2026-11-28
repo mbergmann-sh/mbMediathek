@@ -38,7 +38,7 @@ private:
     QComboBox *m_resolution;
     // downloads
     QLineEdit *m_dir, *m_pattern;
-    QCheckBox *m_limitField, *m_subtitles, *m_infoFile, *m_aboSubfolder;
+    QCheckBox *m_limitField, *m_subtitles, *m_infoFile, *m_aboSubfolder, *m_showSaveDialog;
     QSpinBox *m_fieldLen, *m_parallel, *m_bandwidth;
     // abos
     QCheckBox *m_searchAbos, *m_autoStartAbos;

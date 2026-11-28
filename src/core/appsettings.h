@@ -35,6 +35,7 @@ struct AppSettings
     bool downloadSubtitles = false;
     bool writeInfoFile = false;
     bool aboSubfolderPerAbo = true;
+    bool showSaveDialog = true;   // "Save film" dialog before creating a download
 
     // Abos
     bool searchAbosAfterLoad = true;

@@ -63,6 +63,7 @@ void AppSettings::load()
     downloadSubtitles = s.value(QStringLiteral("subtitles"), d.downloadSubtitles).toBool();
     writeInfoFile = s.value(QStringLiteral("infoFile"), d.writeInfoFile).toBool();
     aboSubfolderPerAbo = s.value(QStringLiteral("aboSubfolder"), d.aboSubfolderPerAbo).toBool();
+    showSaveDialog = s.value(QStringLiteral("showSaveDialog"), d.showSaveDialog).toBool();
     s.endGroup();
 
     s.beginGroup(QStringLiteral("abos"));
@@ -112,6 +113,7 @@ void AppSettings::save() const
     s.setValue(QStringLiteral("subtitles"), downloadSubtitles);
     s.setValue(QStringLiteral("infoFile"), writeInfoFile);
     s.setValue(QStringLiteral("aboSubfolder"), aboSubfolderPerAbo);
+    s.setValue(QStringLiteral("showSaveDialog"), showSaveDialog);
     s.endGroup();
 
     s.beginGroup(QStringLiteral("abos"));

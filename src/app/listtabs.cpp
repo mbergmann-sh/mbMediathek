@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Michael Bergmann
 #include "listtabs.h"
+#include "savefilmdialog.h"
 #include "sendericons.h"
 
 #include "abodialog.h"
@@ -242,12 +243,11 @@ void BookmarksTab::play()
 
 void BookmarksTab::download()
 {
-    int n = 0;
+    QVector<Film> films;
     for (const QModelIndex &i : m_table->selectionModel()->selectedRows()) {
         const int fi = filmFor(i.row());
         if (fi >= 0) {
-            if (m_ctx->download(m_ctx->store.at(fi), m_ctx->settings.resolution) > 0)
-                ++n;
+            films << m_ctx->store.at(fi);
         } else {
             const Bookmark &b = m_ctx->bookmarks.items().at(i.row());
             Film f;
@@ -258,11 +258,12 @@ void BookmarksTab::download()
             f.website = b.website;
             f.timestamp = b.timestamp;
             f.durationSecs = b.durationSecs;
-            if (m_ctx->download(f, Resolution::Normal) > 0)
-                ++n;
+            films << f;
         }
     }
-    emit statusMessage(tr("%1 download(s) created").arg(n));
+    const int n = SaveFilmDialog::saveFilms(m_ctx, films, this);
+    if (n >= 0)
+        emit statusMessage(tr("%1 download(s) created").arg(n));
 }
 
 void BookmarksTab::editNote()
