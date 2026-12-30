@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Michael Bergmann
 #include "abo.h"
 #include "jsonio.h"
+#include "parallel.h"
 
 #include <QJsonObject>
 
@@ -32,11 +33,25 @@ void AboList::remove(int index)
     emit changed();
 }
 
-void AboList::setLastDownload(int index, const QDate &d)
+void AboList::setLastDownload(const QSet<int> &indexes, const QDate &d)
 {
-    if (index < 0 || index >= m_abos.size())
+    bool any = false;
+    for (int i : indexes) {
+        if (i < 0 || i >= m_abos.size())
+            continue;
+        m_abos[i].lastDownload = d;
+        any = true;
+    }
+    if (any)
+        emit changed();
+}
+
+void AboList::addAll(const QVector<Abo> &abos)
+{
+    if (abos.isEmpty())
         return;
-    m_abos[index].lastDownload = d;
+    m_abos += abos;
+    compile();
     emit changed();
 }
 
@@ -59,28 +74,60 @@ bool AboList::lengthOk(const Abo &a, int durationSecs)
     return a.durationIsMinimum ? durationSecs > limit : durationSecs < limit;
 }
 
+bool AboList::matchesText(const Abo &a, const Compiled &c, const Film &f)
+{
+    if (!a.sender.isEmpty() && a.sender != f.sender)
+        return false;
+    if (!a.thema.isEmpty() && a.thema.compare(f.thema, Qt::CaseInsensitive) != 0)
+        return false;
+    if (!c.title.matches(f.title))
+        return false;
+    if (!c.themaTitle.isEmpty() && !c.themaTitle.matches(f.thema) && !c.themaTitle.matches(f.title))
+        return false;
+    return c.irgendwo.isEmpty() || c.irgendwo.matches(f.description) || c.irgendwo.matches(f.thema)
+        || c.irgendwo.matches(f.title);
+}
+
 int AboList::match(const Film &f, bool checkLength) const
 {
-    int textMatch = -1;
     for (const Compiled &c : m_compiled) {
         const Abo &a = m_abos.at(c.index);
-        if (!a.sender.isEmpty() && a.sender != f.sender)
-            continue;
-        if (!a.thema.isEmpty() && a.thema.compare(f.thema, Qt::CaseInsensitive) != 0)
-            continue;
-        if (!c.title.matches(f.title))
-            continue;
-        if (!c.themaTitle.isEmpty() && !c.themaTitle.matches(f.thema) && !c.themaTitle.matches(f.title))
-            continue;
-        if (!c.irgendwo.isEmpty() && !c.irgendwo.matches(f.description) && !c.irgendwo.matches(f.thema)
-            && !c.irgendwo.matches(f.title))
-            continue;
-        if (!checkLength || lengthOk(a, f.durationSecs))
+        if (matchesText(a, c, f) && (!checkLength || lengthOk(a, f.durationSecs)))
             return c.index;
-        if (textMatch < 0)
-            textMatch = c.index;
     }
-    return checkLength ? -1 : textMatch;
+    return -1;
+}
+
+QVector<int> AboList::countMatches(const QVector<Abo> &abos, const FilmVector &films, const std::atomic_bool *cancel)
+{
+    const int n = int(abos.size());
+    QVector<Compiled> compiled;
+    for (int i = 0; i < n; ++i)
+        compiled.append({i, TextMatcher(abos.at(i).title), TextMatcher(abos.at(i).themaTitle),
+                         TextMatcher(abos.at(i).irgendwo)});
+    QVector<QVector<int>> parts(chunkCount());
+    QVector<int> *out = parts.data();
+    parallelChunks(int(films.size()), [&, out](int chunk, int from, int to) {
+        QVector<int> counts(n, 0);
+        for (int i = from; i < to; ++i) {
+            if (cancel && (i & 0xfff) == 0 && cancel->load())
+                return;
+            for (int k = 0; k < n; ++k)
+                if (lengthOk(abos.at(k), films.at(i).durationSecs) && matchesText(abos.at(k), compiled.at(k), films.at(i)))
+                    ++counts[k];
+        }
+        out[chunk] = counts;
+    });
+    if (cancel && cancel->load())
+        return {};
+    QVector<int> total(n, 0);
+    for (int k = 0; k < n; ++k) {
+        for (const QVector<int> &p : std::as_const(parts))
+            total[k] += p.value(k);
+        if (abos.at(k).isInvalid())
+            total[k] = -1;
+    }
+    return total;
 }
 
 bool AboList::load(const QString &path)

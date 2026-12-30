@@ -7,6 +7,8 @@
 
 #include <QDate>
 #include <QObject>
+#include <QSet>
+#include <atomic>
 #include <QVector>
 
 struct Abo
@@ -43,7 +45,8 @@ public:
     void add(const Abo &abo);
     void update(int index, const Abo &abo);
     void remove(int index);
-    void setLastDownload(int index, const QDate &d);
+    void setLastDownload(const QSet<int> &indexes, const QDate &d);
+    void addAll(const QVector<Abo> &abos);
 
     // Index of the first active abo matching the film (text and length), or -1.
     // With checkLength=false the first text match is returned regardless of the length rule.
@@ -51,6 +54,11 @@ public:
 
     bool load(const QString &path);
     bool save(const QString &path) const;
+
+    // Number of films each abo matches on its own (active or not), -1 for an abo without criteria.
+    // Thread-safe, blocking; returns an empty list if cancelled.
+    static QVector<int> countMatches(const QVector<Abo> &abos, const FilmVector &films,
+                                     const std::atomic_bool *cancel = nullptr);
 
     static bool lengthOk(const Abo &a, int durationSecs);
 
@@ -63,6 +71,7 @@ private:
         int index;
         TextMatcher title, themaTitle, irgendwo;
     };
+    static bool matchesText(const Abo &a, const Compiled &c, const Film &f);
     void compile();
     QVector<Abo> m_abos;
     QVector<Compiled> m_compiled;

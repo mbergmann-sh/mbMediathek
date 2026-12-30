@@ -12,11 +12,16 @@ struct AppSettings
 {
     // General
     QString language;  // "" = system, "de", "en"
+    QString country = QStringLiteral("DE");   // where the user is, for geo-blocked films
+    bool trayIcon = true;           // icon next to the clock
+    bool closeToTray = false;       // closing the window keeps the program running
+    bool notifications = true;
 
     // Film list
     QString filmListUrl = QStringLiteral("https://liste.mediathekview.de/Filmliste-akt.xz");
     QString filmListDiffUrl = QStringLiteral("https://liste.mediathekview.de/Filmliste-diff.xz");
     bool autoUpdateOnStart = true;
+    int autoUpdateHours = 3;        // while running, 0 = off
     FilmListLoadOptions loadOptions;
 
     // Programs

@@ -2,6 +2,8 @@
 // Copyright (C) 2026 Michael Bergmann
 #include "film.h"
 
+#include "episodes.h"
+
 #include <QTimeZone>
 #include <limits>
 
@@ -19,11 +21,36 @@ QString Film::expandUrl(const QString &compressed, const QString &base)
 
 QString Film::urlFor(Resolution r) const
 {
-    const QString &raw = (r == Resolution::High) ? urlHd : (r == Resolution::Low ? urlLow : url);
+    const Url8 &raw = (r == Resolution::High) ? urlHd : (r == Resolution::Low ? urlLow : url);
     if (r == Resolution::Normal || raw.isEmpty())
         return url;
     const QString expanded = expandUrl(raw, url);
-    return expanded.isEmpty() ? url : expanded;
+    return expanded.isEmpty() ? url.toString() : expanded;
+}
+
+QString Film::episodeString() const
+{
+    return SeasonEpisode{season, episode}.toString();
+}
+
+bool Film::isGeoBlocked(const QString &country) const
+{
+    if (geo.isEmpty() || country.isEmpty())
+        return false;
+    static const QStringList eu = {
+        QStringLiteral("AT"), QStringLiteral("BE"), QStringLiteral("BG"), QStringLiteral("CY"), QStringLiteral("CZ"),
+        QStringLiteral("DE"), QStringLiteral("DK"), QStringLiteral("EE"), QStringLiteral("ES"), QStringLiteral("FI"),
+        QStringLiteral("FR"), QStringLiteral("GR"), QStringLiteral("HR"), QStringLiteral("HU"), QStringLiteral("IE"),
+        QStringLiteral("IT"), QStringLiteral("LT"), QStringLiteral("LU"), QStringLiteral("LV"), QStringLiteral("MT"),
+        QStringLiteral("NL"), QStringLiteral("PL"), QStringLiteral("PT"), QStringLiteral("RO"), QStringLiteral("SE"),
+        QStringLiteral("SI"), QStringLiteral("SK")};
+    for (QStringView part : QStringView(geo).split(QLatin1Char('-'))) {
+        if (part == country || part == QLatin1String("WELT"))
+            return false;
+        if (part == QLatin1String("EU") && eu.contains(country))
+            return false;
+    }
+    return true;
 }
 
 QDateTime Film::dateTime() const
@@ -57,7 +84,7 @@ QString Film::durationString() const
 
 QString Film::identityKey() const
 {
-    return sender + QChar(0x1f) + thema + QChar(0x1f) + url + QChar(0x1f) + website;
+    return sender + QChar(0x1f) + thema + QChar(0x1f) + url.toString() + QChar(0x1f) + website.toString();
 }
 
 qint64 FilmListMeta::ageSeconds() const

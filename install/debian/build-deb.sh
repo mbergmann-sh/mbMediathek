@@ -37,7 +37,7 @@ command -v dpkg >/dev/null && command -v apt-get >/dev/null || die "Dieses Skrip
 
 # --- 1. build dependencies --------------------------------------------------------
 step "Abhängigkeiten prüfen / checking build dependencies"
-BUILD_DEPS=(build-essential qt6-base-dev qt6-base-dev-tools qmake6 qt6-l10n-tools
+BUILD_DEPS=(build-essential qt6-base-dev qt6-base-dev-tools qmake6 qt6-l10n-tools libqt6sql6-sqlite xz-utils
             dpkg-dev pkg-config file)
 missing=()
 for p in "${BUILD_DEPS[@]}"; do
@@ -75,6 +75,8 @@ make -j"$(nproc)"
 if [ "$RUN_TESTS" -eq 1 ]; then
     step "Tests"
     QT_QPA_PLATFORM=offscreen "$BUILD/tests/tst_core/tst_core" -o -,txt
+    QT_QPA_PLATFORM=offscreen "$BUILD/tests/tst_v1/tst_v1" -o -,txt
+    QT_QPA_PLATFORM=offscreen "$BUILD/tests/tst_app/tst_app" -o -,txt
 fi
 
 # --- 4. stage --------------------------------------------------------------------
@@ -110,7 +112,7 @@ cat <<EOF | gzip -9n > "$STAGE/usr/share/man/man1/mbMediathek.1.gz"
 mbMediathek \- search, play and download from public broadcaster media libraries
 .SH SYNOPSIS
 .B mbMediathek
-[\fB\-\-lang\fR de|en]
+[\fB\-\-lang\fR de|en] [\fB\-\-minimized\fR]
 .SH DESCRIPTION
 Qt desktop client for the MediathekView film list.
 EOF
@@ -122,8 +124,8 @@ rm -rf "$SHL" && mkdir -p "$SHL/debian"
 printf 'Source: %s\n\nPackage: %s\nArchitecture: any\n' "$PKG" "$PKG" > "$SHL/debian/control"
 SHLIBS="$(cd "$SHL" && dpkg-shlibdeps -O -e"$STAGE/usr/bin/mbMediathek" 2>/dev/null | sed -n 's/^shlibs:Depends=//p')"
 [ -n "$SHLIBS" ] || die "dpkg-shlibdeps lieferte nichts / returned nothing"
-# Qt loads the window system (xcb/wayland) and TLS plugins at runtime; they are not linked directly.
-EXTRA_DEPS="qt6-qpa-plugins, libssl3t64 | libssl3"
+# Qt loads the window system (xcb/wayland), SQLite and TLS plugins at runtime; they are not linked directly.
+EXTRA_DEPS="qt6-qpa-plugins, libqt6sql6-sqlite, libssl3t64 | libssl3"
 SIZE="$(du -sk --exclude=DEBIAN "$STAGE" | cut -f1)"
 
 install -d "$STAGE/DEBIAN"

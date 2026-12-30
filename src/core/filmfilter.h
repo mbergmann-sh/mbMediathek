@@ -4,6 +4,7 @@
 
 #include "film.h"
 
+#include <QJsonObject>
 #include <QVector>
 
 class FilmStore;
@@ -34,6 +35,11 @@ struct FilmFilter
     bool hideAudioDescription = false;
     bool hideSignLanguage = false;
     bool onlyBookmarked = false;
+    bool hideDuplicates = false;
+    bool hideGeoBlocked = false;   // for AppSettings::country
+
+    QJsonObject toJson() const;
+    static FilmFilter fromJson(const QJsonObject &o);
 
     struct Context
     {

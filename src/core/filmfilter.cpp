@@ -7,11 +7,11 @@
 #include "blacklist.h"
 #include "filmstore.h"
 #include "history.h"
+#include "parallel.h"
 #include "textmatcher.h"
 
 #include <QDateTime>
 #include <QSet>
-#include <QtConcurrent/QtConcurrentMap>
 
 bool FilmFilter::passesBlacklist(const Film &f, const Context &ctx, bool forAbos)
 {
@@ -55,6 +55,8 @@ QVector<int> FilmFilter::apply(const FilmStore &store, const Context &ctx) const
         if (cutoff > 0 && !live && f.timestamp != 0 && f.timestamp < cutoff) return false;
         if (minDurationMin > 0 && f.durationSecs > 0 && f.durationSecs < minDurationMin * 60) return false;
         if (maxDurationMin > 0 && f.durationSecs > maxDurationMin * 60) return false;
+        if (hideDuplicates && f.has(Film::Duplicate)) return false;
+        if (hideGeoBlocked && ctx.settings && f.isGeoBlocked(ctx.settings->country)) return false;
         if (hideSeen && ctx.seen && ctx.seen->contains(f.url)) return false;
         if (onlyBookmarked && ctx.bookmarkedUrls && !ctx.bookmarkedUrls->contains(f.url)) return false;
         if (!matcher.isEmpty()) {
@@ -77,23 +79,68 @@ QVector<int> FilmFilter::apply(const FilmStore &store, const Context &ctx) const
         return true;
     };
 
-    // Split into chunks and evaluate in parallel; keep list order.
-    const int chunks = qMax(1, QThread::idealThreadCount());
-    const int chunkSize = (n + chunks - 1) / chunks;
-    QVector<QVector<int>> parts(chunks);
-    QVector<int> chunkIds(chunks);
-    for (int i = 0; i < chunks; ++i)
-        chunkIds[i] = i;
-    QtConcurrent::blockingMap(chunkIds, [&](int c) {
-        const int from = c * chunkSize;
-        const int to = qMin(n, from + chunkSize);
-        QVector<int> &out = parts[c];
+    // Evaluate in parallel chunks; keep list order.
+    QVector<QVector<int>> parts(chunkCount());
+    QVector<int> *partData = parts.data();
+    parallelChunks(n, [&, partData](int c, int from, int to) {
+        QVector<int> out;
         for (int i = from; i < to; ++i)
             if (test(films.at(i)))
                 out.push_back(i);
+        partData[c] = out;
     });
     QVector<int> result;
     for (const QVector<int> &p : std::as_const(parts))
         result += p;
     return result;
+}
+
+namespace {
+// Name and member of every on/off option, for saving and loading.
+const struct { const char *key; bool FilmFilter::*member; } kFlags[] = {
+    {"onlyNew", &FilmFilter::onlyNew},
+    {"onlyHd", &FilmFilter::onlyHd},
+    {"onlySubtitles", &FilmFilter::onlySubtitles},
+    {"onlyLivestreams", &FilmFilter::onlyLivestreams},
+    {"hideLivestreams", &FilmFilter::hideLivestreams},
+    {"hideSeen", &FilmFilter::hideSeen},
+    {"hideAbos", &FilmFilter::hideAbos},
+    {"hideTrailer", &FilmFilter::hideTrailer},
+    {"hideAudioDescription", &FilmFilter::hideAudioDescription},
+    {"hideSignLanguage", &FilmFilter::hideSignLanguage},
+    {"onlyBookmarked", &FilmFilter::onlyBookmarked},
+    {"hideDuplicates", &FilmFilter::hideDuplicates},
+    {"hideGeoBlocked", &FilmFilter::hideGeoBlocked},
+};
+} // namespace
+
+QJsonObject FilmFilter::toJson() const
+{
+    QJsonObject o;
+    o.insert(QStringLiteral("sender"), sender);
+    o.insert(QStringLiteral("thema"), thema);
+    o.insert(QStringLiteral("text"), text);
+    o.insert(QStringLiteral("searchIn"), int(searchIn));
+    o.insert(QStringLiteral("minDuration"), minDurationMin);
+    o.insert(QStringLiteral("maxDuration"), maxDurationMin);
+    o.insert(QStringLiteral("days"), days);
+    for (const auto &f : kFlags)
+        if (this->*f.member)
+            o.insert(QLatin1String(f.key), true);
+    return o;
+}
+
+FilmFilter FilmFilter::fromJson(const QJsonObject &o)
+{
+    FilmFilter f;
+    f.sender = o.value(QLatin1String("sender")).toString();
+    f.thema = o.value(QLatin1String("thema")).toString();
+    f.text = o.value(QLatin1String("text")).toString();
+    f.searchIn = SearchIn(qBound(0, o.value(QLatin1String("searchIn")).toInt(), 3));
+    f.minDurationMin = o.value(QLatin1String("minDuration")).toInt();
+    f.maxDurationMin = o.value(QLatin1String("maxDuration")).toInt();
+    f.days = o.value(QLatin1String("days")).toInt();
+    for (const auto &flag : kFlags)
+        f.*flag.member = o.value(QLatin1String(flag.key)).toBool();
+    return f;
 }

@@ -23,6 +23,8 @@ private:
     AppSettings m_s;
     QComboBox *m_language;
     QComboBox *m_theme;
+    QComboBox *m_country;
+    QCheckBox *m_tray, *m_closeToTray, *m_notifications;
 
 public:
     QString theme() const;
@@ -31,7 +33,7 @@ private:
     // film list
     QLineEdit *m_url, *m_diffUrl;
     QCheckBox *m_autoUpdate, *m_loadTrailer, *m_loadAd, *m_loadSign, *m_loadLive;
-    QSpinBox *m_days;
+    QSpinBox *m_days, *m_updateHours;
     QListWidget *m_senders;
     // programs
     QLineEdit *m_player, *m_ffmpeg, *m_ffmpegArgs;

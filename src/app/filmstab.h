@@ -8,15 +8,14 @@
 #include <QWidget>
 
 class AppContext;
-class FilmTableModel;
+class FilmView;
 class QCheckBox;
 class QComboBox;
-class QLabel;
 class QLineEdit;
+class QMenu;
 class QSpinBox;
-class QTableView;
-class QTextBrowser;
 class QTimer;
+class QToolButton;
 
 class FilmsTab : public QWidget
 {
@@ -24,18 +23,12 @@ class FilmsTab : public QWidget
 public:
     explicit FilmsTab(AppContext *ctx, QWidget *parent = nullptr);
 
-    // Index into the FilmStore of the current film, or -1.
-    int currentFilm() const;
-    QVector<int> selectedFilms() const;
+    FilmView *view() const { return m_view; }
     int visibleCount() const;
 
 public slots:
     void reloadFilterLists();   // after the film list changed
     void applyFilter();
-    void playSelected();
-    void downloadSelected();
-    void bookmarkSelected();
-    void markSeen(bool seen);
     void createAboFromCurrent();
     void createBlacklistFromCurrent();
     void resetFilter();
@@ -47,16 +40,15 @@ signals:
 
 private:
     FilmFilter currentFilter() const;
-    void updateDescription();
-    void showContextMenu(const QPoint &pos);
+    void setFilter(const FilmFilter &f);
+    void extendMenu(QMenu *menu, const Film &f);
+    void reloadSavedFilters(const QString &current);
+    void fillSavedMenu(QMenu *menu);
     void saveFilterState() const;
-    void saveSelected(bool forceDialog);
     void restoreFilterState();
 
     AppContext *m_ctx;
-    FilmTableModel *m_model;
-    QTableView *m_table;
-    QTextBrowser *m_info;
+    FilmView *m_view;
     QComboBox *m_sender;
     QComboBox *m_thema;
     QLineEdit *m_search;
@@ -65,7 +57,9 @@ private:
     QSpinBox *m_maxDur;
     QSpinBox *m_days;
     QCheckBox *m_onlyNew, *m_onlyHd, *m_onlySub, *m_onlyBookmarks, *m_hideSeen, *m_hideAbos,
-        *m_hideTrailer, *m_hideAd, *m_hideSign, *m_onlyLive, *m_hideLive;
+        *m_hideTrailer, *m_hideAd, *m_hideSign, *m_onlyLive, *m_hideLive, *m_hideDuplicates, *m_hideGeo;
+    QComboBox *m_saved;
+    QToolButton *m_savedMenuButton;
     QTimer *m_debounce;
     bool m_updatingLists = false;
     QString m_savedSender, m_savedThema;   // restored once the film list is loaded

@@ -19,6 +19,7 @@
 #include <QSaveFile>
 #include <QTimer>
 #include <QUrl>
+#include <utility>
 
 struct DownloadManager::Job
 {
@@ -31,12 +32,22 @@ struct DownloadManager::Job
     qint64 offset = 0;        // resume offset
     double totalSecs = 0;
     bool userStopped = false;
+    QString failure;          // set when we aborted the job ourselves
+    bool failureRetry = false;
+    qint64 lastProgressMs = 0;
     QByteArray lineBuf;
 };
 
 QString DownloadItem::targetPath() const
 {
     return QDir(targetDir).filePath(fileName);
+}
+
+QString DownloadItem::ffmpegTempPath() const
+{
+    const QFileInfo fi(fileName);
+    const QString suffix = fi.suffix().isEmpty() ? QString() : QLatin1Char('.') + fi.suffix();
+    return QDir(targetDir).filePath(fi.completeBaseName() + QStringLiteral(".part") + suffix);
 }
 
 QString DownloadItem::stateText() const
@@ -64,22 +75,63 @@ DownloadManager::DownloadManager(QNetworkAccessManager *nam, const AppSettings *
     m_throttle = new QTimer(this);
     m_throttle->setInterval(100);
     connect(m_throttle, &QTimer::timeout, this, &DownloadManager::throttleTick);
+    m_watchdog = new QTimer(this);
+    m_watchdog->setInterval(5000);
+    connect(m_watchdog, &QTimer::timeout, this, &DownloadManager::checkStalled);
 }
 
 DownloadManager::~DownloadManager()
 {
-    for (Job *job : std::as_const(m_jobs)) {
-        job->userStopped = true;
-        if (job->reply)
+    // Disconnect first: aborting would otherwise call finishJob(), which deletes the job.
+    const QHash<int, Job *> jobs = std::exchange(m_jobs, {});
+    for (auto it = jobs.cbegin(); it != jobs.cend(); ++it) {
+        Job *job = it.value();
+        if (job->reply) {
+            job->reply->disconnect(this);
             job->reply->abort();
+            job->reply->deleteLater();
+        }
         if (job->process) {
+            job->process->disconnect(this);
             job->process->kill();
             job->process->waitForFinished(2000);
+            if (const DownloadItem *item = find(it.key()))
+                QFile::remove(item->ffmpegTempPath());
         }
         delete job;
     }
-    m_jobs.clear();
     qDeleteAll(m_items);
+}
+
+void DownloadManager::setRetryPolicy(const QVector<int> &delaysMs, int stallMs)
+{
+    m_retryDelays = delaysMs;
+    m_stallMs = stallMs;
+    m_watchdog->setInterval(qBound(50, stallMs / 10, 5000));
+}
+
+void DownloadManager::abortJob(Job &job, const QString &message, bool retry)
+{
+    if (!job.failure.isEmpty() || job.userStopped)
+        return;
+    job.failure = message;
+    job.failureRetry = retry;
+    // Aborting emits finished() at once and deletes the job, so do it after the caller is done.
+    if (job.reply)
+        QMetaObject::invokeMethod(job.reply, &QNetworkReply::abort, Qt::QueuedConnection);
+    if (job.process)
+        job.process->kill();
+}
+
+void DownloadManager::checkStalled()
+{
+    if (m_jobs.isEmpty()) {
+        m_watchdog->stop();
+        return;
+    }
+    for (Job *job : std::as_const(m_jobs))
+        if (job->clock.elapsed() - job->lastProgressMs > m_stallMs)
+            abortJob(*job, tr("No data received any more"), true);
 }
 
 int DownloadManager::rowOf(int id) const
@@ -123,7 +175,7 @@ QString DownloadManager::fileNameFor(const Film &film, Resolution res) const
         if (rest != QLatin1String("mp4") && rest != QLatin1String("mkv") && rest != QLatin1String("ts"))
             name += QStringLiteral(".mp4");
     } else if (suffix.isEmpty() || suffix == QLatin1String("---")) {
-        name += QStringLiteral(".mp4");
+        name += film.has(Film::Audio) ? QStringLiteral(".mp3") : QStringLiteral(".mp4");
     }
     return name;
 }
@@ -196,6 +248,8 @@ void DownloadManager::start(int id)
         return;
     it->state = DownloadItem::State::Queued;
     it->message.clear();
+    it->retries = 0;
+    it->retryAt = 0;
     notify(id);
     schedule();
 }
@@ -207,14 +261,15 @@ void DownloadManager::stop(int id)
         return;
     if (Job *job = m_jobs.value(id)) {
         job->userStopped = true;
-        if (job->reply)
-            job->reply->abort();
         if (job->process)
             job->process->kill();
+        else if (job->reply)
+            job->reply->abort(); // calls finishJob() at once, which deletes the job
         return; // finishJob updates the state
     }
     if (it->state == DownloadItem::State::Queued) {
         it->state = DownloadItem::State::Stopped;
+        it->message.clear();
         notify(id);
     }
 }
@@ -263,6 +318,9 @@ void DownloadManager::startAll()
     for (DownloadItem *it : std::as_const(m_items)) {
         if (it->state == DownloadItem::State::Stopped || it->state == DownloadItem::State::Failed) {
             it->state = DownloadItem::State::Queued;
+            it->message.clear();
+            it->retries = 0;
+            it->retryAt = 0;
             notify(it->id);
         }
     }
@@ -271,9 +329,11 @@ void DownloadManager::startAll()
 
 void DownloadManager::stopAll()
 {
-    for (DownloadItem *it : std::as_const(m_items))
-        if (it->isActive())
-            stop(it->id);
+    // Waiting ones first, otherwise they would start as soon as a running one has stopped.
+    for (const auto state : {DownloadItem::State::Queued, DownloadItem::State::Running})
+        for (DownloadItem *it : std::as_const(m_items))
+            if (it->state == state)
+                stop(it->id);
 }
 
 void DownloadManager::removeFinished()
@@ -317,10 +377,11 @@ void DownloadManager::notify(int id)
 void DownloadManager::schedule()
 {
     const int maxParallel = qMax(1, m_settings->maxParallelDownloads);
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
     for (DownloadItem *it : std::as_const(m_items)) {
         if (m_jobs.size() >= maxParallel)
             break;
-        if (it->state == DownloadItem::State::Queued)
+        if (it->state == DownloadItem::State::Queued && it->retryAt <= now)
             launch(*it);
     }
 }
@@ -341,6 +402,7 @@ void DownloadManager::launch(DownloadItem &item)
     item.speed = 0;
     item.remainingSecs = -1;
     item.message.clear();
+    m_watchdog->start();
     if (item.type == DownloadItem::Type::Ffmpeg)
         launchFfmpeg(item, *job);
     else
@@ -356,15 +418,17 @@ void DownloadManager::launchDirect(DownloadItem &item, Job &job)
     job.offset = QFileInfo(part).size();
     if (!job.file->open(job.offset > 0 ? QIODevice::Append : QIODevice::WriteOnly)) {
         QTimer::singleShot(0, this, [this, id, part] {
-            finishJob(id, false, tr("Cannot write %1").arg(part));
+            finishJob(id, Outcome::Failed, tr("Cannot write %1").arg(part));
         });
         return;
     }
     QNetworkRequest req{QUrl(item.url)};
-    req.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("mbMediathek/0.1"));
+    req.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("mbMediathek/") + QCoreApplication::applicationVersion());
     req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
     if (job.offset > 0)
         req.setRawHeader("Range", "bytes=" + QByteArray::number(job.offset) + '-');
+    item.bytesDone = job.offset;
+    job.sampleBytes = job.offset;
     QNetworkReply *reply = m_nam->get(req);
     job.reply = reply;
     const bool limited = m_settings->bandwidthLimitKBs > 0;
@@ -385,7 +449,10 @@ void DownloadManager::launchDirect(DownloadItem &item, Job &job)
             j->file->resize(0);
             j->file->seek(0);
             j->offset = 0;
+            j->sampleBytes = 0;
         }
+        if (status != 200 && status != 206)
+            return; // an error page, its length says nothing about the film
         const qint64 len = reply->header(QNetworkRequest::ContentLengthHeader).toLongLong();
         if (len > 0)
             it->bytesTotal = len + j->offset;
@@ -406,41 +473,70 @@ void DownloadManager::launchDirect(DownloadItem &item, Job &job)
         const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         const QString errText = reply->errorString();
         reply->deleteLater();
+        if (!j->file->flush() && j->failure.isEmpty()) {
+            j->failure = tr("Writing failed: %1").arg(j->file->errorString());
+            j->failureRetry = false;
+        }
         j->file->close();
         if (stopped) {
-            finishJob(id, false, tr("Stopped"));
-            return;
-        }
-        // 416 = range not satisfiable: the .part file is already complete
-        const bool httpOk = status == 200 || status == 206 || status == 0 || status == 416;
-        if ((err != QNetworkReply::NoError && status != 416) || !httpOk) {
-            finishJob(id, false, errText);
+            finishJob(id, Outcome::Failed, tr("Stopped"));
             return;
         }
         DownloadItem *it = find(id);
-        const QString target = it->targetPath();
-        QFile::remove(target);
-        if (!QFile::rename(j->file->fileName(), target)) {
-            finishJob(id, false, tr("Renaming failed"));
+        const QString part = j->file->fileName();
+        const qint64 size = QFileInfo(part).size();
+        if (!j->failure.isEmpty()) {
+            finishJob(id, j->failureRetry ? Outcome::Retry : Outcome::Failed, j->failure);
             return;
         }
-        finishJob(id, true, QString());
+        if (status == 416) {
+            // Nothing left to send: complete if the .part file has exactly the size of the film
+            // ("Content-Range: bytes */<size>"), otherwise it is unusable.
+            const QByteArray range = reply->rawHeader("Content-Range");
+            if (range.mid(range.lastIndexOf('/') + 1).toLongLong() != size || size == 0) {
+                QFile::remove(part);
+                finishJob(id, Outcome::Retry, tr("Partial file did not match, starting again"));
+                return;
+            }
+        } else if (err != QNetworkReply::NoError || (status != 200 && status != 206)) {
+            // Client errors such as 404 are final, everything else may work later.
+            const bool final = status >= 400 && status < 500 && status != 408 && status != 429;
+            finishJob(id, final ? Outcome::Failed : Outcome::Retry, errText);
+            return;
+        } else if (it->bytesTotal > 0 && size < it->bytesTotal) {
+            finishJob(id, Outcome::Retry, tr("Connection closed too early"));
+            return;
+        }
+        const QString target = it->targetPath();
+        QFile::remove(target);
+        if (!QFile::rename(part, target)) {
+            finishJob(id, Outcome::Failed, tr("Renaming failed"));
+            return;
+        }
+        finishJob(id, Outcome::Ok, QString());
     });
 }
 
 void DownloadManager::readReply(Job &job, qint64 maxBytes)
 {
-    if (!job.reply || !job.file)
+    if (!job.reply || !job.reply->isOpen() || !job.file)
         return;
     const int id = m_jobs.key(&job, 0);
     DownloadItem *it = find(id);
     if (!it)
         return;
     QByteArray data = maxBytes < 0 ? job.reply->readAll() : job.reply->read(maxBytes);
-    if (!data.isEmpty())
-        job.file->write(data);
+    const int status = job.reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+    if (data.isEmpty() || !job.failure.isEmpty() || (status != 200 && status != 206))
+        return; // never write an error page into the film
+    if (job.file->write(data) != data.size()) {
+        // Typically a full disk. Keep the .part file, the download can be resumed later.
+        abortJob(job, tr("Writing failed: %1").arg(job.file->errorString()), false);
+        return;
+    }
     it->bytesDone = job.file->size();
     const qint64 now = job.clock.elapsed();
+    job.lastProgressMs = now;
     if (now - job.sampleMs >= 1000) {
         it->speed = (it->bytesDone - job.sampleBytes) * 1000 / qMax<qint64>(1, now - job.sampleMs);
         job.sampleMs = now;
@@ -479,9 +575,9 @@ void DownloadManager::launchFfmpeg(DownloadItem &item, Job &job)
     const int id = item.id;
     Programs::Placeholders p;
     p.url = item.url;
-    p.targetPath = item.targetPath();
+    p.targetPath = item.ffmpegTempPath();
     p.dir = item.targetDir;
-    p.fileName = item.fileName;
+    p.fileName = QFileInfo(p.targetPath).fileName();
     p.website = item.website;
     const QStringList args = Programs::expandArguments(m_settings->ffmpegArgs, p);
     QString program = Programs::findExecutable(m_settings->ffmpegPath);
@@ -498,6 +594,7 @@ void DownloadManager::launchFfmpeg(DownloadItem &item, Job &job)
         if (!j || !it)
             return;
         j->lineBuf += proc->readAll();
+        j->lastProgressMs = j->clock.elapsed();
         static const QRegularExpression durRe(QStringLiteral("Duration: (\\d+):(\\d+):(\\d+(?:\\.\\d+)?)"));
         static const QRegularExpression timeRe(QStringLiteral("time=(\\d+):(\\d+):(\\d+(?:\\.\\d+)?)"));
         static const QRegularExpression sizeRe(QStringLiteral("size=\\s*(\\d+)\\s*(k|K|Ki|M|Mi)?B"));
@@ -546,7 +643,10 @@ void DownloadManager::launchFfmpeg(DownloadItem &item, Job &job)
         if (e != QProcess::FailedToStart)
             return;
         proc->deleteLater();
-        finishJob(id, false, tr("“%1” could not be started (is ffmpeg installed?)").arg(program));
+        // On Windows this happens inside start(), when the download has not even been added completely.
+        QTimer::singleShot(0, this, [this, id, program] {
+            finishJob(id, Outcome::Failed, tr("“%1” could not be started (is ffmpeg installed?)").arg(program));
+        });
     });
     connect(proc, &QProcess::finished, this, [this, id, proc](int code, QProcess::ExitStatus st) {
         Job *j = m_jobs.value(id);
@@ -554,19 +654,34 @@ void DownloadManager::launchFfmpeg(DownloadItem &item, Job &job)
         if (!j)
             return;
         DownloadItem *it = find(id);
-        if (j->userStopped) {
-            QFile::remove(it->targetPath());
-            finishJob(id, false, tr("Stopped"));
-        } else if (st == QProcess::NormalExit && code == 0) {
-            finishJob(id, true, QString());
-        } else {
-            finishJob(id, false, it->message.isEmpty() ? tr("ffmpeg exited with code %1").arg(code) : it->message);
+        const QString temp = it->ffmpegTempPath(), target = it->targetPath();
+        if (st == QProcess::NormalExit && code == 0 && !j->userStopped && j->failure.isEmpty()) {
+            if (QFileInfo::exists(temp)) {
+                QFile::remove(target);
+                if (!QFile::rename(temp, target)) {
+                    finishJob(id, Outcome::Failed, tr("Renaming failed"));
+                    return;
+                }
+            }
+            if (QFileInfo::exists(target))
+                finishJob(id, Outcome::Ok, QString());
+            else
+                finishJob(id, Outcome::Failed, tr("ffmpeg has not created a file"));
+            return;
         }
+        QFile::remove(temp); // ffmpeg cannot resume
+        if (j->userStopped)
+            finishJob(id, Outcome::Failed, tr("Stopped"));
+        else if (!j->failure.isEmpty())
+            finishJob(id, Outcome::Retry, j->failure);
+        else
+            finishJob(id, Outcome::Retry,
+                      it->message.isEmpty() ? tr("ffmpeg exited with code %1").arg(code) : it->message);
     });
     proc->start(program, args);
 }
 
-void DownloadManager::finishJob(int id, bool ok, const QString &message)
+void DownloadManager::finishJob(int id, Outcome outcome, QString message)
 {
     Job *job = m_jobs.take(id);
     if (!job)
@@ -577,6 +692,21 @@ void DownloadManager::finishJob(int id, bool ok, const QString &message)
     if (it) {
         it->speed = 0;
         it->remainingSecs = -1;
+        // Start counting again if the last try has brought us a good deal further.
+        if (it->type == DownloadItem::Type::Direct && it->bytesDone > it->retryBytes + 1024 * 1024)
+            it->retries = 0;
+        it->retryBytes = it->bytesDone;
+        if (outcome == Outcome::Retry && !stopped && it->retries < m_retryDelays.size()) {
+            const int delay = m_retryDelays.at(it->retries++);
+            it->state = DownloadItem::State::Queued;
+            it->retryAt = QDateTime::currentMSecsSinceEpoch() + delay;
+            it->message = tr("%1 – retry %2 of %3").arg(message).arg(it->retries).arg(m_retryDelays.size());
+            QTimer::singleShot(delay + 1, this, &DownloadManager::schedule);
+            notify(id);
+            schedule();
+            return;
+        }
+        const bool ok = outcome == Outcome::Ok;
         if (ok) {
             it->state = DownloadItem::State::Finished;
             it->permille = 1000;

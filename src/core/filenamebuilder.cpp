@@ -119,6 +119,14 @@ QString build(const QString &pattern, const Film &film, const QString &downloadU
         case 'q': out += quality; break;
         case 'S': out += suffix; break;
         case 'Z': out += hash; break;
+        case 'E': {
+            // season and episode; if unknown the following separator is dropped, too
+            const QString se = film.episodeString();
+            out += se;
+            if (se.isEmpty() && i + 1 < pattern.size() && QStringLiteral("-_ ").contains(pattern.at(i + 1)))
+                ++i;
+            break;
+        }
         case 'z': out += hash + QLatin1Char('.') + suffix; break;
         case '%': out += QLatin1Char('%'); break;
         default:

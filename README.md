@@ -11,13 +11,25 @@ Sender – eine Neuimplementierung des Funktionsumfangs von
 * Abspielen mit externem Player (Standard: VLC)
 * Downloads: direkt per HTTP (mit Fortsetzen) oder per ffmpeg für HLS-Streams, parallel, Bandbreitenlimit,
   Untertitel (TTML → SRT), Infodatei, Dateinamen-Muster wie MediathekView
-* Abos mit Abo-Historie, Merkliste, Gesehen-Historie, Blacklist/Whitelist
+* Abgebrochene oder hängende Downloads werden automatisch fortgesetzt
+* Abos mit Abo-Historie, Merkliste, Gesehen-Historie, Blacklist/Whitelist, jeweils mit Trefferzahl (0 = rot)
+* Gespeicherte Filter, Doppelte und Geo-gesperrte Filme ausblenden, Staffel/Folge erkennen (`%E` im Dateinamen)
+* Audiothek, Livestreams mit laufendem Programm, Online-Suche direkt bei ARD, ZDF und ARTE
+* Läuft auf Wunsch im Infobereich weiter: Filmliste regelmäßig aktualisieren, Abos suchen, benachrichtigen
+* Übernahme von Abos, Blacklist und Verläufen aus MediathekView (*Datei → Aus MediathekView übernehmen …*)
 
 Details und Stand: [doc/FEATURES.md](doc/FEATURES.md).
 
-![Filme-Tab mit 700 000 Filmen](doc/screenshot-filme.png)
+![Reiter Filme mit einer künstlichen Filmliste](doc/screenshot-filme.png)
 
-Leistung (synthetische Liste, 700 000 Filme, 4 Kerne): Einlesen ca. 5 s, ca. 750 MB RAM, Suche 20–150 ms.
+Leistung (synthetische Liste, 700 000 Filme, 4 Kerne): Einlesen ca. 6 s, ca. 600 MB RAM, Suche 20–100 ms.
+
+## Online-Dienste
+
+Die Audiothek und das laufende Programm der Livestreams stammen vom MediathekView-Projekt. Die Online-Suche
+nutzt die Schnittstellen der Webseiten von ARD, ZDF und ARTE. Diese sind nicht dokumentiert und können sich
+jederzeit ändern; dann meldet der Reiter einen Fehler, alles andere funktioniert weiter. Filme von ARTE gibt
+es dort nur als Stream, zum Herunterladen wird ffmpeg gebraucht.
 
 ## Sprache / Language
 
@@ -67,13 +79,13 @@ ermittelt; VLC und ffmpeg werden empfohlen.
 
 ## Selbst bauen
 
-Voraussetzungen: Qt ≥ 6.2 (Core, Network, Concurrent, Widgets, Test, Linguist-Tools) und ein C++17-Compiler.
+Voraussetzungen: Qt ≥ 6.2 (Core, Network, Concurrent, Sql mit SQLite, Widgets, Test, Linguist-Tools) und ein C++17-Compiler.
 Sonst wird nichts gebraucht: liblzma (xz 5.6.4, nur der Decoder, Lizenz 0BSD) liegt in `3rdparty/xz` und wird
 mitkompiliert. In Qt Creator einfach `mbMediathek.pro` öffnen und bauen. Wer lieber die System-Bibliothek nimmt:
 `qmake CONFIG+=system_lzma`.
 
 ```sh
-sudo apt install qt6-base-dev qmake6 qt6-l10n-tools
+sudo apt install qt6-base-dev qmake6 qt6-l10n-tools libqt6sql6-sqlite
 mkdir build && cd build
 qmake6 ../mbMediathek.pro
 make -j$(nproc)
@@ -86,7 +98,10 @@ Einstellungen änderbar.
 ## Tests
 
 ```sh
-cd build/tests/tst_core && ./tst_core          # Unit-Tests (Parser, Filter, Abos, Downloads …)
+cd build
+./tests/tst_core/tst_core                      # Parser, Filter, Abos, Downloads …
+./tests/tst_v1/tst_v1                          # Funktionen von 1.0: Wiederholungen, Übernahme, Online-Dienste …
+QT_QPA_PLATFORM=offscreen ./tests/tst_app/tst_app   # Oberfläche
 ./tests/bench_filmlist/bench_filmlist Filmliste-akt.xz tatort   # Lade-/Filter-Benchmark
 ```
 
@@ -96,7 +111,7 @@ cd build/tests/tst_core && ./tst_core          # Unit-Tests (Parser, Filter, Abo
 
 Einstellungen liegen in `QSettings` (Linux: `~/.config/mbMediathek/mbMediathek.conf`), alles andere im
 App-Datenordner (Linux: `~/.local/share/mbMediathek/mbMediathek/`): Filmlisten-Cache, `abos.json`,
-`blacklist.json`, `bookmarks.json`, `downloads.json`, `history-seen.txt`, `history-abo.txt`.
+`blacklist.json`, `bookmarks.json`, `downloads.json`, `filters.json`, `audiothek.db`, `history-seen.txt`, `history-abo.txt`.
 
 ## Lizenz
 

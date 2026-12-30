@@ -8,6 +8,7 @@
 #include <QWidget>
 
 class AppContext;
+class HitCounter;
 class QTableWidget;
 class QCheckBox;
 class QSpinBox;
@@ -23,10 +24,13 @@ signals:
     void statusMessage(const QString &text);
 private:
     void rebuild();
+    void countHits();
     void editCurrent();
     int currentRow() const;
     AppContext *m_ctx;
     QTableWidget *m_table;
+    HitCounter *m_counter;
+    QVector<int> m_hits;
 };
 
 // Tab "Merkliste": bookmarked films.
@@ -58,9 +62,11 @@ public:
 private:
     void addRow(const BlacklistRule &r);
     void updateCount();
+    QVector<BlacklistRule> rules(bool withEmpty) const;
     AppContext *m_ctx;
     QTableWidget *m_table;
     QCheckBox *m_enabled, *m_whitelist, *m_forAbos, *m_hideFuture;
     QSpinBox *m_minDuration;
     QLabel *m_count;
+    HitCounter *m_counter;
 };

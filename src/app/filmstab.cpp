@@ -1,41 +1,31 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Michael Bergmann
 #include "filmstab.h"
-#include "savefilmdialog.h"
 #include "sendericons.h"
 
 #include "abodialog.h"
 #include "appcontext.h"
 #include "filmtablemodel.h"
+#include "filmview.h"
 
-#include <QApplication>
 #include <QCheckBox>
-#include <QClipboard>
 #include <QComboBox>
 #include <QCompleter>
-#include <QDesktopServices>
-#include <QElapsedTimer>
-#include <QFormLayout>
 #include <QGridLayout>
 #include <QHBoxLayout>
-#include <QHeaderView>
+#include <QInputDialog>
 #include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
 #include <QMessageBox>
 #include <QSettings>
 #include <QSpinBox>
-#include <QSplitter>
-#include <QTableView>
-#include <QTextBrowser>
 #include <QTimer>
 #include <QToolButton>
 #include <QVBoxLayout>
 
 FilmsTab::FilmsTab(AppContext *ctx, QWidget *parent) : QWidget(parent), m_ctx(ctx)
 {
-    m_model = new FilmTableModel(ctx, this);
-
     // --- filter bar -------------------------------------------------------
     m_sender = new QComboBox;
     m_sender->setMinimumContentsLength(12);
@@ -82,6 +72,10 @@ FilmsTab::FilmsTab(AppContext *ctx, QWidget *parent) : QWidget(parent), m_ctx(ct
     m_hideSign = cb(tr("No sign language"));
     m_onlyLive = cb(tr("Livestreams only"));
     m_hideLive = cb(tr("No livestreams"));
+    m_hideDuplicates = cb(tr("No duplicates"));
+    m_hideDuplicates->setToolTip(tr("Shows films that several channels offer only once"));
+    m_hideGeo = cb(tr("No geo-blocked"));
+    m_hideGeo->setToolTip(tr("Hides films that cannot be played in your country (see the settings)"));
 
     auto *grid = new QGridLayout;
     grid->addWidget(new QLabel(tr("Channel:")), 0, 0);
@@ -107,45 +101,37 @@ FilmsTab::FilmsTab(AppContext *ctx, QWidget *parent) : QWidget(parent), m_ctx(ct
         row2->addWidget(c);
     row2->addStretch();
     auto *row3 = new QHBoxLayout;
-    for (QCheckBox *c : {m_hideTrailer, m_hideAd, m_hideSign, m_onlyLive, m_hideLive})
+    for (QCheckBox *c : {m_hideTrailer, m_hideAd, m_hideSign, m_onlyLive, m_hideLive, m_hideDuplicates, m_hideGeo})
         row3->addWidget(c);
     row3->addStretch();
 
+    // --- saved filters ----------------------------------------------------
+    m_saved = new QComboBox;
+    m_saved->setMinimumContentsLength(18);
+    m_saved->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    m_savedMenuButton = new QToolButton;
+    m_savedMenuButton->setText(tr("Filter …"));
+    m_savedMenuButton->setPopupMode(QToolButton::InstantPopup);
+    auto *savedMenu = new QMenu(m_savedMenuButton);
+    m_savedMenuButton->setMenu(savedMenu);
+    connect(savedMenu, &QMenu::aboutToShow, this, [this, savedMenu] { fillSavedMenu(savedMenu); });
+    row3->addWidget(m_saved);
+    row3->addWidget(m_savedMenuButton);
+    connect(m_saved, &QComboBox::activated, this, [this](int i) {
+        if (i > 0 && i <= m_ctx->filters.size())
+            setFilter(m_ctx->filters.items().at(i - 1).filter);
+    });
+    connect(&ctx->filters, &SavedFilters::changed, this, [this] { reloadSavedFilters(m_saved->currentText()); });
     // --- table + info -----------------------------------------------------
-    m_table = new QTableView;
-    m_table->setObjectName(QStringLiteral("filmsTable"));
-    m_table->setModel(m_model);
-    m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
-    m_table->setSortingEnabled(true);
-    m_table->sortByColumn(FilmTableModel::ColDate, Qt::DescendingOrder);
-    m_table->verticalHeader()->hide();
-    m_table->verticalHeader()->setDefaultSectionSize(m_table->fontMetrics().height() + 6);
-    m_table->horizontalHeader()->setSectionResizeMode(QHeaderView::Interactive);
-    m_table->horizontalHeader()->setStretchLastSection(true);
-    m_table->setWordWrap(false);
-    m_table->setContextMenuPolicy(Qt::CustomContextMenu);
-    m_table->setAlternatingRowColors(true);
-    m_table->setIconSize(SenderIcons::badgeSize());
-    const int cw[] = {50, 150, 220, 380, 85, 70, 70, 80, 35, 35, 70, 120};
-    for (int i = 0; i < FilmTableModel::ColCount; ++i)
-        m_table->setColumnWidth(i, cw[i]);
-
-    m_info = new QTextBrowser;
-    m_info->setOpenExternalLinks(true);
-    m_info->setMinimumHeight(60);
-
-    auto *split = new QSplitter(Qt::Vertical);
-    split->setObjectName(QStringLiteral("filmsSplitter"));
-    split->addWidget(m_table);
-    split->addWidget(m_info);
-    split->setStretchFactor(0, 5);
-    split->setStretchFactor(1, 1);
+    m_view = new FilmView(ctx, &ctx->store, QStringLiteral("films"));
+    connect(m_view, &FilmView::statusMessage, this, &FilmsTab::statusMessage);
+    connect(m_view, &FilmView::aboutToShowMenu, this, &FilmsTab::extendMenu);
 
     auto *lay = new QVBoxLayout(this);
     lay->addLayout(grid);
     lay->addLayout(row2);
     lay->addLayout(row3);
-    lay->addWidget(split, 1);
+    lay->addWidget(m_view, 1);
 
     // --- wiring -----------------------------------------------------------
     m_debounce = new QTimer(this);
@@ -174,20 +160,16 @@ FilmsTab::FilmsTab(AppContext *ctx, QWidget *parent) : QWidget(parent), m_ctx(ct
     for (QSpinBox *s : {m_minDur, m_maxDur, m_days})
         connect(s, &QSpinBox::valueChanged, this, trigger);
     for (QCheckBox *c : {m_onlyNew, m_onlyHd, m_onlySub, m_onlyBookmarks, m_hideSeen, m_hideAbos, m_hideTrailer,
-                         m_hideAd, m_hideSign, m_onlyLive, m_hideLive})
+                         m_hideAd, m_hideSign, m_onlyLive, m_hideLive, m_hideDuplicates, m_hideGeo})
         connect(c, &QCheckBox::toggled, this, trigger);
 
-    connect(m_table->selectionModel(), &QItemSelectionModel::currentRowChanged, this, &FilmsTab::updateDescription);
-    connect(m_table, &QTableView::doubleClicked, this, &FilmsTab::playSelected);
-    connect(m_table, &QTableView::customContextMenuRequested, this, &FilmsTab::showContextMenu);
-
-    auto refresh = [this] { m_model->refreshAll(); };
-    connect(&ctx->seen, &History::changed, this, refresh);
-    connect(&ctx->abos, &AboList::changed, this, refresh);
-    connect(&ctx->bookmarks, &Bookmarks::changed, this, [this] { m_model->setBookmarks(m_ctx->bookmarkedUrls()); });
     connect(&ctx->blacklist, &Blacklist::changed, this, trigger);
     connect(&ctx->store, &FilmStore::changed, this, &FilmsTab::reloadFilterLists);
 
+    m_updatingLists = true;
+    m_sender->addItem(tr("all"));
+    m_updatingLists = false;
+    reloadSavedFilters(QString());
     restoreFilterState();
 }
 
@@ -212,6 +194,8 @@ FilmFilter FilmsTab::currentFilter() const
     f.hideSignLanguage = m_hideSign->isChecked();
     f.onlyLivestreams = m_onlyLive->isChecked();
     f.hideLivestreams = m_hideLive->isChecked();
+    f.hideDuplicates = m_hideDuplicates->isChecked();
+    f.hideGeoBlocked = m_hideGeo->isChecked();
     return f;
 }
 
@@ -236,7 +220,6 @@ void FilmsTab::reloadFilterLists()
     m_thema->addItems(m_ctx->store.themen(m_sender->currentIndex() > 0 ? m_sender->currentText() : QString()));
     m_thema->setCurrentText(thema);
     m_updatingLists = false;
-    m_model->setBookmarks(m_ctx->bookmarkedUrls());
     applyFilter();
 }
 
@@ -245,121 +228,98 @@ void FilmsTab::applyFilter()
     m_debounce->stop();
     const FilmFilter f = currentFilter();
     const QSet<QString> bm = m_ctx->bookmarkedUrls();
-    QElapsedTimer t;
-    t.start();
-    const int current = currentFilm();
-    m_model->setRows(f.apply(m_ctx->store, m_ctx->filterContext(&bm)));
-    if (current >= 0) {
-        const int row = m_model->rowOfFilm(current);
-        if (row >= 0)
-            m_table->selectRow(row);
-    }
+    m_view->setRows(f.apply(m_ctx->store, m_ctx->filterContext(&bm)));
     saveFilterState();
-    emit filterApplied(m_model->rowCount());
-    updateDescription();
+    emit filterApplied(visibleCount());
 }
 
-int FilmsTab::visibleCount() const { return m_model->rowCount(); }
+int FilmsTab::visibleCount() const { return m_view->model()->rowCount(); }
 
-int FilmsTab::currentFilm() const
+void FilmsTab::setFilter(const FilmFilter &f)
 {
-    const QModelIndex idx = m_table->currentIndex();
-    return idx.isValid() ? m_model->filmIndex(idx.row()) : -1;
+    m_updatingLists = true;
+    // A channel that is missing in the current list must not silently become "all".
+    if (!f.sender.isEmpty() && m_sender->findText(f.sender) < 0)
+        m_sender->addItem(SenderIcons::icon(f.sender), f.sender);
+    m_sender->setCurrentIndex(f.sender.isEmpty() ? 0 : m_sender->findText(f.sender));
+    m_thema->clear();
+    m_thema->addItem(QString());
+    m_thema->addItems(m_ctx->store.themen(f.sender));
+    m_thema->setCurrentText(f.thema);
+    m_search->setText(f.text);
+    m_searchIn->setCurrentIndex(int(f.searchIn));
+    m_minDur->setValue(f.minDurationMin);
+    m_maxDur->setValue(f.maxDurationMin);
+    m_days->setValue(f.days);
+    m_onlyNew->setChecked(f.onlyNew);
+    m_onlyHd->setChecked(f.onlyHd);
+    m_onlySub->setChecked(f.onlySubtitles);
+    m_onlyBookmarks->setChecked(f.onlyBookmarked);
+    m_hideSeen->setChecked(f.hideSeen);
+    m_hideAbos->setChecked(f.hideAbos);
+    m_hideTrailer->setChecked(f.hideTrailer);
+    m_hideAd->setChecked(f.hideAudioDescription);
+    m_hideSign->setChecked(f.hideSignLanguage);
+    m_onlyLive->setChecked(f.onlyLivestreams);
+    m_hideLive->setChecked(f.hideLivestreams);
+    m_hideDuplicates->setChecked(f.hideDuplicates);
+    m_hideGeo->setChecked(f.hideGeoBlocked);
+    m_updatingLists = false;
+    applyFilter();
 }
 
-QVector<int> FilmsTab::selectedFilms() const
+void FilmsTab::reloadSavedFilters(const QString &current)
 {
-    QVector<int> out;
-    const QModelIndexList rows = m_table->selectionModel()->selectedRows();
-    for (const QModelIndex &i : rows)
-        out.append(m_model->filmIndex(i.row()));
-    if (out.isEmpty() && currentFilm() >= 0)
-        out.append(currentFilm());
-    return out;
+    m_saved->clear();
+    m_saved->addItem(tr("– Saved filters –"));
+    for (const SavedFilters::Entry &e : m_ctx->filters.items())
+        m_saved->addItem(e.name);
+    m_saved->setCurrentIndex(m_ctx->filters.indexOf(current) + 1);
 }
 
-void FilmsTab::updateDescription()
+void FilmsTab::fillSavedMenu(QMenu *menu)
 {
-    const int fi = currentFilm();
-    if (fi < 0) {
-        m_info->clear();
+    menu->clear();
+    const int index = m_saved->currentIndex() - 1;
+    const QString name = index >= 0 ? m_saved->currentText() : QString();
+    menu->addAction(tr("Save filter as …"), this, [this, name] {
+        bool ok = false;
+        const QString n = QInputDialog::getText(this, tr("Save filter"), tr("Name:"), QLineEdit::Normal, name, &ok)
+                              .trimmed();
+        if (!ok || n.isEmpty())
+            return;
+        if (m_ctx->filters.indexOf(n) >= 0
+            && QMessageBox::question(this, tr("Save filter"), tr("Replace the filter “%1”?").arg(n)) != QMessageBox::Yes)
+            return;
+        m_ctx->filters.set(n, currentFilter());
+        reloadSavedFilters(n);
+    });
+    if (index < 0)
         return;
-    }
-    const Film &f = m_ctx->store.at(fi);
-    QString html = QStringLiteral("<b>%1 · %2</b><br><b style='font-size:large'>%3</b><br>")
-                       .arg(f.sender.toHtmlEscaped(), f.thema.toHtmlEscaped(), f.title.toHtmlEscaped());
-    QStringList facts;
-    if (!f.dateString().isEmpty())
-        facts << f.dateString() + QLatin1Char(' ') + f.timeString();
-    if (f.durationSecs > 0)
-        facts << tr("%1 min").arg(f.durationSecs / 60);
-    if (f.sizeMb > 0)
-        facts << QStringLiteral("%1 MB").arg(f.sizeMb);
-    if (!f.geo.isEmpty())
-        facts << tr("Geo: %1").arg(f.geo);
-    if (f.hasHd())
-        facts << QStringLiteral("HD");
-    if (f.hasSubtitle())
-        facts << tr("Subtitles");
-    html += facts.join(QStringLiteral(" · ")).toHtmlEscaped();
-    html += QStringLiteral("<p>%1</p>").arg(f.descriptionText().toHtmlEscaped().replace(QLatin1Char('\n'), QStringLiteral("<br>")));
-    if (!f.website.isEmpty())
-        html += tr("<a href=\"%1\">Open website</a>").arg(f.website.toHtmlEscaped());
-    m_info->setHtml(html);
-}
-
-void FilmsTab::playSelected()
-{
-    const int fi = currentFilm();
-    if (fi < 0)
-        return;
-    QString err;
-    if (!m_ctx->play(m_ctx->store.at(fi), m_ctx->settings.resolution, &err))
-        QMessageBox::warning(this, tr("Play"),
-                             err + tr("\n\nThe player can be configured in the settings."));
-    else
-        emit statusMessage(tr("Playing: %1").arg(m_ctx->store.at(fi).title));
-}
-
-void FilmsTab::downloadSelected()
-{
-    saveSelected(false);
-}
-
-void FilmsTab::saveSelected(bool forceDialog)
-{
-    QVector<Film> films;
-    for (int fi : selectedFilms())
-        films << m_ctx->store.at(fi);
-    if (films.isEmpty())
-        return;
-    const int n = SaveFilmDialog::saveFilms(m_ctx, films, this, forceDialog);
-    if (n < 0)
-        return;
-    emit statusMessage(n > 0 ? tr("%1 download(s) created").arg(n)
-                             : tr("Download already exists"));
-}
-
-void FilmsTab::bookmarkSelected()
-{
-    for (int fi : selectedFilms())
-        m_ctx->bookmarks.toggle(m_ctx->store.at(fi));
-}
-
-void FilmsTab::markSeen(bool seen)
-{
-    for (int fi : selectedFilms()) {
-        const Film &f = m_ctx->store.at(fi);
-        if (seen)
-            m_ctx->seen.add(f.url, f.thema + QStringLiteral(" - ") + f.title);
+    menu->addAction(tr("Save changes in “%1”").arg(name), this, [this, name] {
+        m_ctx->filters.set(name, currentFilter());
+        emit statusMessage(tr("Filter saved"));
+    });
+    menu->addAction(tr("Rename “%1” …").arg(name), this, [this, name] {
+        bool ok = false;
+        const QString n = QInputDialog::getText(this, tr("Rename filter"), tr("Name:"), QLineEdit::Normal, name, &ok)
+                              .trimmed();
+        if (!ok || n == name)
+            return;
+        if (m_ctx->filters.rename(m_ctx->filters.indexOf(name), n))
+            reloadSavedFilters(n);
         else
-            m_ctx->seen.remove(f.url);
-    }
+            QMessageBox::information(this, tr("Rename filter"), tr("This name is empty or already in use."));
+    });
+    menu->addAction(tr("Delete “%1”").arg(name), this, [this, name] {
+        if (QMessageBox::question(this, tr("Delete filter"), tr("Delete the filter “%1”?").arg(name)) == QMessageBox::Yes)
+            m_ctx->filters.removeAt(m_ctx->filters.indexOf(name));
+    });
 }
 
 void FilmsTab::createAboFromCurrent()
 {
-    const int fi = currentFilm();
+    const int fi = m_view->currentFilm();
     Abo a;
     if (fi >= 0) {
         const Film &f = m_ctx->store.at(fi);
@@ -374,10 +334,10 @@ void FilmsTab::createAboFromCurrent()
 
 void FilmsTab::createBlacklistFromCurrent()
 {
-    const int fi = currentFilm();
+    const int fi = m_view->currentFilm();
     if (fi < 0)
         return;
-    const Film &f = m_ctx->store.at(fi);
+    const Film f = m_ctx->store.at(fi); // a copy: the list may be updated while the menu is open
     QMenu menu;
     QAction *thema = menu.addAction(tr("Hide topic “%1” (%2)").arg(f.thema, f.sender));
     QAction *title = menu.addAction(tr("Hide title “%1”").arg(f.title.left(60)));
@@ -400,46 +360,12 @@ void FilmsTab::createBlacklistFromCurrent()
     emit statusMessage(tr("Blacklist entry created"));
 }
 
-void FilmsTab::showContextMenu(const QPoint &pos)
+void FilmsTab::extendMenu(QMenu *menu, const Film &f)
 {
-    const QModelIndex idx = m_table->indexAt(pos);
-    if (!idx.isValid())
-        return;
-    const int fi = m_model->filmIndex(idx.row());
-    const Film &f = m_ctx->store.at(fi);
-    QMenu menu(this);
-    menu.addAction(tr("Play"), this, &FilmsTab::playSelected);
-    QMenu *playIn = menu.addMenu(tr("Play in …"));
-    const struct { const char *label; Resolution r; } res[] = {
-        {QT_TR_NOOP("high quality (HD)"), Resolution::High}, {QT_TR_NOOP("normal quality"), Resolution::Normal},
-        {QT_TR_NOOP("low quality"), Resolution::Low}};
-    for (const auto &r : res) {
-        Resolution rr = r.r;
-        playIn->addAction(tr(r.label), this, [this, fi, rr] {
-            QString err;
-            if (!m_ctx->play(m_ctx->store.at(fi), rr, &err))
-                QMessageBox::warning(this, tr("Play"), err);
-        });
-    }
-    menu.addAction(tr("Save …"), this, [this] { saveSelected(true); });
-    QMenu *saveIn = menu.addMenu(tr("Save directly in"));
-    for (const auto &r : res) {
-        Resolution rr = r.r;
-        saveIn->addAction(tr(r.label), this, [this, fi, rr] { m_ctx->download(m_ctx->store.at(fi), rr); });
-    }
-    menu.addSeparator();
-    menu.addAction(m_ctx->bookmarks.contains(f.url) ? tr("Remove from bookmarks")
-                                                    : tr("Bookmark film"),
-                   this, &FilmsTab::bookmarkSelected);
-    if (m_ctx->seen.contains(f.url))
-        menu.addAction(tr("Mark as unwatched"), this, [this] { markSeen(false); });
-    else
-        menu.addAction(tr("Mark as watched"), this, [this] { markSeen(true); });
-    menu.addSeparator();
-    menu.addAction(tr("Create subscription from film …"), this, &FilmsTab::createAboFromCurrent);
-    menu.addAction(tr("Create blacklist entry …"), this, &FilmsTab::createBlacklistFromCurrent);
-    menu.addSeparator();
-    QMenu *filter = menu.addMenu(tr("Filter by"));
+    menu->addSeparator();
+    menu->addAction(tr("Create subscription from film …"), this, &FilmsTab::createAboFromCurrent);
+    menu->addAction(tr("Create blacklist entry …"), this, &FilmsTab::createBlacklistFromCurrent);
+    QMenu *filter = menu->addMenu(tr("Filter by"));
     filter->addAction(tr("Channel “%1”").arg(f.sender), this, [this, f] {
         m_sender->setCurrentText(f.sender);
     });
@@ -447,36 +373,12 @@ void FilmsTab::showContextMenu(const QPoint &pos)
         m_sender->setCurrentText(f.sender);
         m_thema->setCurrentText(f.thema);
     });
-    QMenu *copy = menu.addMenu(tr("Copy URL"));
-    copy->addAction(tr("Film URL (HD)"), this, [f] { QApplication::clipboard()->setText(f.urlFor(Resolution::High)); });
-    copy->addAction(tr("Film URL (normal)"), this, [f] { QApplication::clipboard()->setText(f.url); });
-    copy->addAction(tr("Film URL (low)"), this, [f] { QApplication::clipboard()->setText(f.urlFor(Resolution::Low)); });
-    if (f.hasSubtitle())
-        copy->addAction(tr("Subtitle URL"), this, [f] { QApplication::clipboard()->setText(f.urlSubtitle); });
-    if (!f.website.isEmpty()) {
-        copy->addAction(tr("Website URL"), this, [f] { QApplication::clipboard()->setText(f.website); });
-        menu.addAction(tr("Open website"), this, [f] { QDesktopServices::openUrl(QUrl(f.website)); });
-    }
-    menu.exec(m_table->viewport()->mapToGlobal(pos));
 }
 
 void FilmsTab::resetFilter()
 {
-    m_updatingLists = true;
-    m_sender->setCurrentIndex(0);
-    m_thema->clear();
-    m_thema->addItem(QString());
-    m_thema->addItems(m_ctx->store.themen(QString()));
-    m_search->clear();
-    m_searchIn->setCurrentIndex(0);
-    m_minDur->setValue(0);
-    m_maxDur->setValue(0);
-    m_days->setValue(0);
-    for (QCheckBox *c : {m_onlyNew, m_onlyHd, m_onlySub, m_onlyBookmarks, m_hideSeen, m_hideAbos, m_hideTrailer,
-                         m_hideAd, m_hideSign, m_onlyLive, m_hideLive})
-        c->setChecked(false);
-    m_updatingLists = false;
-    applyFilter();
+    m_saved->setCurrentIndex(0);
+    setFilter(FilmFilter());
 }
 
 void FilmsTab::focusSearch()
@@ -502,6 +404,8 @@ void FilmsTab::saveFilterState() const
     s.setValue(QStringLiteral("hideAd"), m_hideAd->isChecked());
     s.setValue(QStringLiteral("hideSign"), m_hideSign->isChecked());
     s.setValue(QStringLiteral("hideLive"), m_hideLive->isChecked());
+    s.setValue(QStringLiteral("hideDuplicates"), m_hideDuplicates->isChecked());
+    s.setValue(QStringLiteral("hideGeo"), m_hideGeo->isChecked());
     s.setValue(QStringLiteral("sender"), m_sender->currentIndex() > 0 ? m_sender->currentText() : QString());
     s.setValue(QStringLiteral("thema"), m_thema->currentText());
     s.endGroup();
@@ -525,6 +429,8 @@ void FilmsTab::restoreFilterState()
     m_hideAd->setChecked(s.value(QStringLiteral("hideAd")).toBool());
     m_hideSign->setChecked(s.value(QStringLiteral("hideSign")).toBool());
     m_hideLive->setChecked(s.value(QStringLiteral("hideLive")).toBool());
+    m_hideDuplicates->setChecked(s.value(QStringLiteral("hideDuplicates")).toBool());
+    m_hideGeo->setChecked(s.value(QStringLiteral("hideGeo")).toBool());
     m_savedSender = s.value(QStringLiteral("sender")).toString();
     m_selectionPending = true;
     m_savedThema = s.value(QStringLiteral("thema")).toString();

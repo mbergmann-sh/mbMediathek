@@ -8,16 +8,19 @@
 
 #include <QApplication>
 #include <QCommandLineParser>
+#include <QCryptographicHash>
 #include <QDir>
 #include <QIcon>
 #include <QLibraryInfo>
+#include <QLocalServer>
+#include <QLocalSocket>
 #include <QLocale>
 #include <QSettings>
 #include <QTimer>
 #include <QTranslator>
 
 #ifndef MBM_VERSION
-#define MBM_VERSION "0.1.0"
+#define MBM_VERSION "1.0.0"
 #endif
 
 // Installs the UI translation. Source strings are English; German comes from
@@ -80,11 +83,36 @@ int main(int argc, char *argv[])
     parser.addVersionOption();
     parser.addOption({QStringLiteral("lang"), QCoreApplication::translate("main", "User interface language (de or en)."),
                       QStringLiteral("language")});
+    parser.addOption({QStringLiteral("minimized"),
+                      QCoreApplication::translate("main", "Start in the notification area, without a window.")});
     parser.process(app);
+
+    // Two running programs would overwrite each other's lists. A second start (for example because
+    // the window is hidden in the notification area) brings the first one to the front instead.
+    const QString instance = QStringLiteral("mbMediathek-")
+        + QString::fromLatin1(QCryptographicHash::hash(AppSettings::dataDir().toUtf8(), QCryptographicHash::Sha1).toHex().left(16));
+    {
+        QLocalSocket first;
+        first.connectToServer(instance);
+        if (first.waitForConnected(500))
+            return 0;
+    }
+    QLocalServer server;
+    server.setSocketOptions(QLocalServer::UserAccessOption);
+    QLocalServer::removeServer(instance); // left over after a crash
+    server.listen(instance);
 
     AppContext ctx;
     MainWindow w(&ctx);
-    w.show();
+    QObject::connect(&server, &QLocalServer::newConnection, &w, [&server, &w] {
+        while (QLocalSocket *s = server.nextPendingConnection())
+            s->deleteLater();
+        w.showWindow();
+    });
+    if (!parser.isSet(QStringLiteral("minimized")))
+        w.show();
+    else if (!w.hasTray())
+        w.showMinimized();
     QTimer::singleShot(0, &w, &MainWindow::start);
     return app.exec();
 }

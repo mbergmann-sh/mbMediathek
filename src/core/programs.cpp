@@ -12,12 +12,26 @@ namespace Programs {
 QStringList expandArguments(const QString &commandLine, const Placeholders &p)
 {
     QStringList args = QProcess::splitCommand(commandLine);
+    // One pass, so that placeholders inside the inserted values (e.g. "%b" in a URL) stay as they are.
     for (QString &a : args) {
-        a.replace(QLatin1String("**"), p.targetPath)
-            .replace(QLatin1String("%f"), p.url)
-            .replace(QLatin1String("%a"), p.dir)
-            .replace(QLatin1String("%b"), p.fileName)
-            .replace(QLatin1String("%w"), p.website);
+        QString out;
+        out.reserve(a.size());
+        for (int i = 0; i < a.size(); ++i) {
+            const QChar c = a.at(i), n = i + 1 < a.size() ? a.at(i + 1) : QChar();
+            const QString *value = nullptr;
+            if (c == QLatin1Char('*') && n == QLatin1Char('*'))
+                value = &p.targetPath;
+            else if (c == QLatin1Char('%'))
+                value = n == QLatin1Char('f') ? &p.url : n == QLatin1Char('a') ? &p.dir
+                      : n == QLatin1Char('b') ? &p.fileName : n == QLatin1Char('w') ? &p.website : nullptr;
+            if (value) {
+                out += *value;
+                ++i;
+            } else {
+                out += c;
+            }
+        }
+        a = out;
     }
     return args;
 }

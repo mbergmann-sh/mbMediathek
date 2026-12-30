@@ -112,7 +112,8 @@ void TstCore::loadOptions()
     QVERIFY(r2.ok);
     QCOMPARE(r2.films.size(), 4); // ZDF (2) excluded
 
-    d.days = 30;
+    // counted from the date of the sample, not from today
+    d.days = 30 + int(QDate(2026, 11, 27).daysTo(QDate::currentDate()));
     d.excludedSenders.clear();
     const FilmListParseResult r3 = FilmListLoader::parseFile(dataPath("sample.json.xz"), d);
     QCOMPARE(r3.films.size(), 5); // 2020 film dropped, livestream kept
@@ -153,7 +154,7 @@ void TstCore::mergeDiff()
     const int idx = store.indexOfUrl(QStringLiteral("https://media.example/ts/2000.mp4"));
     QVERIFY(idx >= 0);
     QCOMPARE(store.at(idx).title, QStringLiteral("Neu"));
-    QVERIFY(store.indexOfUrl(QStringLiteral("https://media.example/ts/2000_hd.mp4")) >= 0);
+    QVERIFY(store.indexOfUrl(QStringLiteral("https://media.example/ts/2000_hd.mp4"), true) >= 0);
     QVERIFY(!store.needsUpdate());
 }
 

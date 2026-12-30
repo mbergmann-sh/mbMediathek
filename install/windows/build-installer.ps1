@@ -173,15 +173,17 @@ if (-not $exe -or -not (Test-Path $exe)) { Fail "mbMediathek.exe was not built" 
 # --- 3. tests --------------------------------------------------------------------
 if (-not $SkipTests) {
     Step "Tests"
-    $test = Get-ChildItem -Path (Join-Path $BuildDir "tests\tst_core") -Recurse -Filter tst_core.exe | Select-Object -First 1
-    if ($test) {
-        $env:QT_QPA_PLATFORM = "offscreen"
-        & $test.FullName -o "-,txt"
-        $rc = $LASTEXITCODE
-        Remove-Item Env:QT_QPA_PLATFORM
-        if ($rc -ne 0) { Fail "unit tests failed" }
-    } else {
-        Write-Host "   tst_core.exe not found, skipped" -ForegroundColor Yellow
+    foreach ($name in "tst_core", "tst_v1", "tst_app") {
+        $test = Get-ChildItem -Path (Join-Path $BuildDir "tests\$name") -Recurse -Filter "$name.exe" | Select-Object -First 1
+        if ($test) {
+            $env:QT_QPA_PLATFORM = "offscreen"
+            & $test.FullName -o "-,txt"
+            $rc = $LASTEXITCODE
+            Remove-Item Env:QT_QPA_PLATFORM
+            if ($rc -ne 0) { Fail "unit tests failed: $name" }
+        } else {
+            Write-Host "   $name.exe not found, skipped" -ForegroundColor Yellow
+        }
     }
 }
 
