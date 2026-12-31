@@ -2,9 +2,12 @@
 // Copyright (C) 2026 Michael Bergmann
 #include "appcontext.h"
 
+#include "mvimport.h"
+#include "parallel.h"
 #include "programs.h"
 
 #include <QTimer>
+#include <algorithm>
 
 AppContext::AppContext(QObject *parent)
     : QObject(parent),
@@ -18,6 +21,7 @@ AppContext::AppContext(QObject *parent)
     connect(&blacklist, &Blacklist::changed, this, save);
     connect(&abos, &AboList::changed, this, save);
     connect(&bookmarks, &Bookmarks::changed, this, save);
+    connect(&filters, &SavedFilters::changed, this, save);
     connect(&seen, &History::changed, this, save);
     connect(&aboHistory, &History::changed, this, save);
     connect(&downloads, &DownloadManager::itemAdded, this, save);
@@ -30,6 +34,7 @@ void AppContext::loadAll()
     blacklist.load(AppSettings::dataFile(QStringLiteral("blacklist.json")));
     abos.load(AppSettings::dataFile(QStringLiteral("abos.json")));
     bookmarks.load(AppSettings::dataFile(QStringLiteral("bookmarks.json")));
+    filters.load(AppSettings::dataFile(QStringLiteral("filters.json")));
     seen.load();
     aboHistory.load();
     downloads.load(AppSettings::dataFile(QStringLiteral("downloads.json")));
@@ -43,6 +48,7 @@ void AppContext::saveAll()
     blacklist.save(AppSettings::dataFile(QStringLiteral("blacklist.json")));
     abos.save(AppSettings::dataFile(QStringLiteral("abos.json")));
     bookmarks.save(AppSettings::dataFile(QStringLiteral("bookmarks.json")));
+    filters.save(AppSettings::dataFile(QStringLiteral("filters.json")));
     seen.save();
     aboHistory.save();
     downloads.save(AppSettings::dataFile(QStringLiteral("downloads.json")));
@@ -80,26 +86,70 @@ FilmFilter::Context AppContext::filterContext(const QSet<QString> *bm) const
 
 int AppContext::searchAbos()
 {
+    if (abos.size() == 0)
+        return 0;
+    // Matching looks at every film: use all processor cores.
     const FilmFilter::Context ctx = filterContext();
+    const FilmVector &films = store.films();
+    QVector<QVector<QPair<int, int>>> hits(chunkCount()); // film, subscription
+    parallelChunks(int(films.size()), [&](int chunk, int from, int to) {
+        for (int i = from; i < to; ++i) {
+            const int abo = abos.match(films.at(i));
+            if (abo >= 0 && FilmFilter::passesBlacklist(films.at(i), ctx, true))
+                hits[chunk].append({i, abo});
+        }
+    });
     int added = 0;
-    for (const Film &f : store.films()) {
-        const int ai = abos.match(f);
-        if (ai < 0)
-            continue;
-        if (!FilmFilter::passesBlacklist(f, ctx, true))
-            continue;
-        const QString url = f.urlFor(settings.resolution);
-        if (aboHistory.contains(url) || aboHistory.contains(f.url) || downloads.containsUrl(url))
-            continue;
-        const Abo &abo = abos.at(ai);
-        const bool start = settings.autoStartAboDownloads && !abo.noAutoStart;
-        if (downloads.addFilm(f, settings.resolution, abo.name.isEmpty() ? f.thema : abo.name, abo.subDir, start) > 0) {
-            ++added;
-            abos.setLastDownload(ai, QDate::currentDate());
+    QSet<int> used;
+    for (const auto &part : std::as_const(hits)) {
+        for (const auto &[film, aboIndex] : part) {
+            const Film &f = films.at(film);
+            // Whatever the quality: a film that has been downloaded once is done.
+            bool known = false;
+            for (Resolution r : {Resolution::High, Resolution::Normal, Resolution::Low})
+                known = known || aboHistory.contains(f.urlFor(r)) || downloads.containsUrl(f.urlFor(r));
+            if (known)
+                continue;
+            const Abo &abo = abos.at(aboIndex);
+            const bool start = settings.autoStartAboDownloads && !abo.noAutoStart;
+            if (downloads.addFilm(f, settings.resolution, abo.name.isEmpty() ? f.thema : abo.name, abo.subDir, start) > 0) {
+                ++added;
+                used.insert(aboIndex);
+            }
         }
     }
-    emit abosSearched(added);
+    if (!used.isEmpty())
+        abos.setLastDownload(used, QDate::currentDate());
     return added;
+}
+
+AppContext::ImportCount AppContext::importData(const MvImport &data)
+{
+    ImportCount n;
+    QVector<Abo> newAbos;
+    auto same = [](const Abo &a, const Abo &b) {
+        return a.sender == b.sender && a.thema == b.thema && a.title == b.title && a.themaTitle == b.themaTitle
+            && a.irgendwo == b.irgendwo && a.durationMin == b.durationMin && a.durationIsMinimum == b.durationIsMinimum;
+    };
+    for (const Abo &a : data.abos) {
+        auto isSame = [&](const Abo &b) { return same(a, b); };
+        if (std::none_of(abos.abos().cbegin(), abos.abos().cend(), isSame)
+            && std::none_of(newAbos.cbegin(), newAbos.cend(), isSame))
+            newAbos.append(a);
+    }
+    if (!newAbos.isEmpty())
+        abos.addAll(newAbos);
+    n.abos = int(newAbos.size());
+    QVector<BlacklistRule> rules = blacklist.rules();
+    for (const BlacklistRule &r : data.rules)
+        if (!rules.contains(r))
+            rules.append(r);
+    n.rules = int(rules.size() - blacklist.rules().size());
+    if (n.rules > 0)
+        blacklist.setRules(rules);
+    n.seen = seen.addAll(data.seen);
+    n.aboHistory = aboHistory.addAll(data.aboHistory);
+    return n;
 }
 
 bool AppContext::play(const Film &film, Resolution res, QString *error)

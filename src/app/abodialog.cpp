@@ -146,12 +146,6 @@ void AboDialog::updatePreview()
         m_preview->setText(tr("Enter at least one criterion"));
         return;
     }
-    a.active = true;
-    AboList tmp;
-    tmp.add(a);
-    int n = 0;
-    for (const Film &f : m_ctx->store.films())
-        if (tmp.match(f) >= 0)
-            ++n;
+    const int n = AboList::countMatches({a}, m_ctx->store.films()).value(0);
     m_preview->setText(tr("%1 films in the current film list").arg(n));
 }

@@ -33,10 +33,15 @@ void AppSettings::load()
     QSettings s;
     const AppSettings d;
     language = s.value(QStringLiteral("general/language")).toString();
+    country = s.value(QStringLiteral("general/country"), d.country).toString();
+    trayIcon = s.value(QStringLiteral("general/trayIcon"), d.trayIcon).toBool();
+    closeToTray = s.value(QStringLiteral("general/closeToTray"), d.closeToTray).toBool();
+    notifications = s.value(QStringLiteral("general/notifications"), d.notifications).toBool();
     s.beginGroup(QStringLiteral("filmlist"));
     filmListUrl = s.value(QStringLiteral("url"), d.filmListUrl).toString();
     filmListDiffUrl = s.value(QStringLiteral("diffUrl"), d.filmListDiffUrl).toString();
     autoUpdateOnStart = s.value(QStringLiteral("autoUpdate"), d.autoUpdateOnStart).toBool();
+    autoUpdateHours = qBound(0, s.value(QStringLiteral("autoUpdateHours"), d.autoUpdateHours).toInt(), 48);
     loadOptions.loadTrailer = s.value(QStringLiteral("loadTrailer"), true).toBool();
     loadOptions.loadAudioDescription = s.value(QStringLiteral("loadAudioDescription"), true).toBool();
     loadOptions.loadSignLanguage = s.value(QStringLiteral("loadSignLanguage"), true).toBool();
@@ -84,10 +89,15 @@ void AppSettings::save() const
 {
     QSettings s;
     s.setValue(QStringLiteral("general/language"), language);
+    s.setValue(QStringLiteral("general/country"), country);
+    s.setValue(QStringLiteral("general/trayIcon"), trayIcon);
+    s.setValue(QStringLiteral("general/closeToTray"), closeToTray);
+    s.setValue(QStringLiteral("general/notifications"), notifications);
     s.beginGroup(QStringLiteral("filmlist"));
     s.setValue(QStringLiteral("url"), filmListUrl);
     s.setValue(QStringLiteral("diffUrl"), filmListDiffUrl);
     s.setValue(QStringLiteral("autoUpdate"), autoUpdateOnStart);
+    s.setValue(QStringLiteral("autoUpdateHours"), autoUpdateHours);
     s.setValue(QStringLiteral("loadTrailer"), loadOptions.loadTrailer);
     s.setValue(QStringLiteral("loadAudioDescription"), loadOptions.loadAudioDescription);
     s.setValue(QStringLiteral("loadSignLanguage"), loadOptions.loadSignLanguage);

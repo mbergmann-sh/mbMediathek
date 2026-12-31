@@ -11,12 +11,15 @@
 #include "filmlistloader.h"
 #include "filmstore.h"
 #include "history.h"
+#include "savedfilters.h"
 
 #include <QNetworkAccessManager>
 #include <QObject>
 #include <QSet>
 
 // Owns all application state shared by the widgets.
+class MvImport;
+
 class AppContext : public QObject
 {
     Q_OBJECT
@@ -29,6 +32,7 @@ public:
     Blacklist blacklist;
     AboList abos;
     Bookmarks bookmarks;
+    SavedFilters filters;
     History seen;
     History aboHistory;
     FilmListLoader loader;
@@ -43,12 +47,16 @@ public:
     // Creates downloads for all films matching an abo. Returns the number of new downloads.
     int searchAbos();
 
+    struct ImportCount
+    {
+        int abos = 0, rules = 0, seen = 0, aboHistory = 0;
+    };
+    // Adds everything that does not exist yet. Returns the number of new entries.
+    ImportCount importData(const MvImport &data);
+
     // Convenience actions used by several tabs.
     bool play(const Film &film, Resolution res, QString *error);
     int download(const Film &film, Resolution res, bool start = true);
-
-signals:
-    void abosSearched(int newDownloads);
 
 private:
     void scheduleSave();

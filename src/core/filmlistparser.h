@@ -5,6 +5,7 @@
 #include "film.h"
 
 #include <QCoreApplication>
+#include <QHash>
 #include <QSet>
 #include <functional>
 #include <string>
@@ -76,6 +77,8 @@ private:
 
     QString m_lastSender;
     QString m_lastThema;
+    QSet<QString> m_senderPool;
+    QHash<QByteArray, QString> m_geoPool;
     qint64 m_cutoff = 0;
     qint64 m_accepted = 0;
     qint64 m_total = 0;

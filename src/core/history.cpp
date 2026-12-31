@@ -8,13 +8,31 @@
 
 History::History(const QString &path, QObject *parent) : QObject(parent), m_path(path) {}
 
+static QString cleanTitle(QString t)
+{
+    return t.replace(QLatin1Char('\t'), QLatin1Char(' ')).replace(QLatin1Char('\n'), QLatin1Char(' '))
+        .replace(QLatin1Char('\r'), QLatin1Char(' '));
+}
+
+int History::addAll(const QHash<QString, Entry> &entries)
+{
+    int added = 0;
+    for (auto it = entries.cbegin(); it != entries.cend(); ++it) {
+        if (it.key().isEmpty() || m_entries.contains(it.key()))
+            continue;
+        m_entries.insert(it.key(), {it.value().date, cleanTitle(it.value().title)});
+        ++added;
+    }
+    if (added > 0)
+        emit changed();
+    return added;
+}
+
 void History::add(const QString &url, const QString &title)
 {
     if (url.isEmpty() || m_entries.contains(url))
         return;
-    QString t = title;
-    t.replace(QLatin1Char('\t'), QLatin1Char(' ')).replace(QLatin1Char('\n'), QLatin1Char(' '));
-    m_entries.insert(url, {QDate::currentDate(), t});
+    m_entries.insert(url, {QDate::currentDate(), cleanTitle(title)});
     emit changed();
 }
 

@@ -24,6 +24,8 @@ public:
 
     bool contains(const QString &url) const { return m_entries.contains(url); }
     void add(const QString &url, const QString &title);
+    // Adds entries that are not known yet with a single changed(). Returns the number of new ones.
+    int addAll(const QHash<QString, Entry> &entries);
     void remove(const QString &url);
     void clear();
     int size() const { return int(m_entries.size()); }

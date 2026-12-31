@@ -77,6 +77,25 @@ SettingsDialog::SettingsDialog(const AppSettings &s, const QStringList &senders,
             m_theme->addItem(Themes::displayName(id), id);
         m_theme->setCurrentIndex(qMax(0, m_theme->findData(Themes::current())));
         f->addRow(tr("Theme:"), m_theme);
+        m_country = new QComboBox;
+        m_country->addItem(tr("Germany"), QStringLiteral("DE"));
+        m_country->addItem(tr("Austria"), QStringLiteral("AT"));
+        m_country->addItem(tr("Switzerland"), QStringLiteral("CH"));
+        m_country->addItem(tr("Other country in the EU"), QStringLiteral("EU"));
+        m_country->addItem(tr("Rest of the world"), QStringLiteral("WELT"));
+        m_country->setCurrentIndex(qMax(0, m_country->findData(s.country)));
+        m_country->setToolTip(tr("Decides which films count as geo-blocked"));
+        f->addRow(tr("I am in:"), m_country);
+        m_tray = check(tr("Show an icon in the notification area (next to the clock)"), s.trayIcon);
+        m_closeToTray = check(tr("Keep running there when the window is closed"), s.closeToTray);
+        m_notifications = check(tr("Notify about finished downloads and new films of subscriptions"), s.notifications);
+        for (QCheckBox *c : {m_closeToTray, m_notifications}) {
+            c->setEnabled(s.trayIcon);
+            connect(m_tray, &QCheckBox::toggled, c, &QWidget::setEnabled);
+        }
+        f->addRow(m_tray);
+        f->addRow(m_closeToTray);
+        f->addRow(m_notifications);
         tabs->addTab(w, tr("General"));
     }
 
@@ -85,6 +104,8 @@ SettingsDialog::SettingsDialog(const AppSettings &s, const QStringList &senders,
         auto *w = new QWidget;
         auto *f = new QFormLayout(w);
         m_autoUpdate = check(tr("Update film list automatically at startup (if older than 3 hours)"), s.autoUpdateOnStart);
+        m_updateHours = spin(0, 72, s.autoUpdateHours, tr(" hours"));
+        m_updateHours->setSpecialValueText(tr("off"));
         m_url = new QLineEdit(s.filmListUrl);
         m_diffUrl = new QLineEdit(s.filmListDiffUrl);
         m_days = spin(0, 3650, s.loadOptions.days, tr(" days"));
@@ -105,6 +126,7 @@ SettingsDialog::SettingsDialog(const AppSettings &s, const QStringList &senders,
         }
         m_senders->setMaximumHeight(160);
         f->addRow(m_autoUpdate);
+        f->addRow(tr("Update while running, every:"), m_updateHours);
         f->addRow(tr("Film list (full):"), m_url);
         f->addRow(tr("Film list (diff):"), m_diffUrl);
         f->addRow(tr("Only films of the last:"), m_days);
@@ -163,7 +185,7 @@ SettingsDialog::SettingsDialog(const AppSettings &s, const QStringList &senders,
         f->addRow(tr("File name:"), m_pattern);
         auto *help = new QLabel(tr(
             "%t topic, %T title, %s channel, %N original name, %D date, %d time, %H today, %h now, %1 day, %2 month, "
-            "%3 year, %4 hour, %5 minute, %6 second, %q quality, %S suffix, %Z hash, %z hash.suffix, %i timestamp"));
+            "%3 year, %4 hour, %5 minute, %6 second, %q quality, %S suffix, %Z hash, %z hash.suffix, %i timestamp, %E season and episode (S01E05)"));
         help->setWordWrap(true);
         f->addRow(help);
         f->addRow(lim);
@@ -215,6 +237,11 @@ AppSettings SettingsDialog::result() const
     AppSettings s = m_s;
     s.language = m_language->currentData().toString();
     s.autoUpdateOnStart = m_autoUpdate->isChecked();
+    s.autoUpdateHours = m_updateHours->value();
+    s.country = m_country->currentData().toString();
+    s.trayIcon = m_tray->isChecked();
+    s.closeToTray = m_closeToTray->isChecked();
+    s.notifications = m_notifications->isChecked();
     s.filmListUrl = m_url->text().trimmed();
     s.filmListDiffUrl = m_diffUrl->text().trimmed();
     s.loadOptions.days = m_days->value();

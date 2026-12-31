@@ -6,6 +6,7 @@
 
 #include "abodialog.h"
 #include "appcontext.h"
+#include "hitcounter.h"
 
 #include <QCheckBox>
 #include <QDialogButtonBox>
@@ -14,6 +15,7 @@
 #include <QHeaderView>
 #include <QInputDialog>
 #include <QLabel>
+#include <QLocale>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QSpinBox>
@@ -43,6 +45,15 @@ QTableWidgetItem *item(const QString &text, const QVariant &data = QVariant())
     return i;
 }
 
+// Shows how many films a rule matches; a rule without any is probably outdated or misspelled.
+void showHits(QTableWidgetItem *it, int hits)
+{
+    it->setText(hits < 0 ? QString() : QLocale().toString(hits));
+    it->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
+    if (hits == 0)
+        it->setForeground(QColor(0xf4, 0x47, 0x47));
+}
+
 QPushButton *button(QWidget *owner, const QString &text, std::function<void()> fn)
 {
     auto *b = new QPushButton(text);
@@ -56,12 +67,12 @@ QPushButton *button(QWidget *owner, const QString &text, std::function<void()> f
 
 AbosTab::AbosTab(AppContext *ctx, QWidget *parent) : QWidget(parent), m_ctx(ctx)
 {
-    m_table = makeTable({tr("Active"), tr("Name"), tr("Channel"), tr("Topic"),
+    m_table = makeTable({tr("Active"), tr("Name"), tr("Films"), tr("Channel"), tr("Topic"),
                          tr("Title"), tr("Topic/title"), tr("Anywhere"),
                          tr("Duration"), tr("Target"), tr("Last download")});
-    m_table->setObjectName(QStringLiteral("abosTable"));
-    const int cw[] = {50, 180, 150, 180, 140, 140, 140, 90, 140, 100};
-    for (int i = 0; i < 10; ++i)
+    m_table->setObjectName(QStringLiteral("abosTable2"));
+    const int cw[] = {50, 180, 70, 150, 170, 120, 120, 120, 90, 130, 100};
+    for (int i = 0; i < 11; ++i)
         m_table->setColumnWidth(i, cw[i]);
 
     auto *bar = new QHBoxLayout;
@@ -104,7 +115,19 @@ AbosTab::AbosTab(AppContext *ctx, QWidget *parent) : QWidget(parent), m_ctx(ctx)
     lay->addLayout(bar);
     lay->addWidget(m_table);
     connect(m_table, &QTableWidget::cellDoubleClicked, this, [this] { editCurrent(); });
-    connect(&ctx->abos, &AboList::changed, this, &AbosTab::rebuild);
+    m_table->horizontalHeaderItem(2)->setToolTip(tr("Films in the current film list, 0 is shown in red"));
+    m_counter = new HitCounter(this);
+    connect(m_counter, &HitCounter::counted, this, [this](const QVector<int> &hits) {
+        m_hits = hits;
+        for (int i = 0; i < m_table->rowCount() && i < hits.size(); ++i)
+            showHits(m_table->item(i, 2), hits.at(i));
+    });
+    connect(&ctx->abos, &AboList::changed, this, [this] {
+        rebuild();
+        countHits();
+    });
+    connect(&ctx->store, &FilmStore::aboutToChange, m_counter, &HitCounter::cancel);
+    connect(&ctx->store, &FilmStore::changed, this, &AbosTab::countHits);
     rebuild();
 }
 
@@ -112,6 +135,18 @@ int AbosTab::currentRow() const
 {
     const int r = m_table->currentRow();
     return r >= 0 && r < m_ctx->abos.size() ? r : -1;
+}
+
+void AbosTab::countHits()
+{
+    if (m_ctx->store.size() == 0 || m_ctx->abos.size() == 0) {
+        m_counter->cancel();
+        return;
+    }
+    // Only cheap, implicitly shared copies go to the background thread.
+    m_counter->count([abos = m_ctx->abos.abos(), films = m_ctx->store.films()](const std::atomic_bool *cancel) {
+        return AboList::countMatches(abos, films, cancel);
+    });
 }
 
 void AbosTab::editCurrent()
@@ -133,14 +168,16 @@ void AbosTab::rebuild()
         QString dur;
         if (a.durationMin > 0)
             dur = (a.durationIsMinimum ? QStringLiteral("≥ ") : QStringLiteral("≤ ")) + QString::number(a.durationMin) + tr(" min");
-        const QStringList cols = {a.active ? QStringLiteral("✔") : QString(), a.name, a.sender, a.thema, a.title,
+        const QStringList cols = {a.active ? QStringLiteral("✔") : QString(), a.name, QString(), a.sender, a.thema, a.title,
                                   a.themaTitle, a.irgendwo, dur, a.subDir, a.lastDownload.toString(QStringLiteral("dd.MM.yyyy"))};
         for (int c = 0; c < cols.size(); ++c) {
             QTableWidgetItem *it = item(cols.at(c));
             if (!a.active)
                 it->setForeground(palette().color(QPalette::Disabled, QPalette::Text));
-            if (c == 2)
+            if (c == 3)
                 it->setIcon(SenderIcons::icon(a.sender));
+            if (c == 2 && m_hits.size() == m_ctx->abos.size())
+                showHits(it, m_hits.at(i)); // until the new numbers are there
             m_table->setItem(i, c, it);
         }
     }
@@ -170,7 +207,7 @@ BookmarksTab::BookmarksTab(AppContext *ctx, QWidget *parent) : QWidget(parent), 
         for (const QModelIndex &i : m_table->selectionModel()->selectedRows())
             rows << i.row();
         std::sort(rows.begin(), rows.end(), std::greater<int>());
-        for (int r : rows)
+        for (int r : std::as_const(rows))
             m_ctx->bookmarks.removeAt(r);
     }));
     bar->addWidget(button(this, tr("Remove unavailable"), [this] {
@@ -274,7 +311,7 @@ void BookmarksTab::editNote()
     bool ok = false;
     const QString note = QInputDialog::getText(this, tr("Note"), tr("Note on the film:"),
                                                QLineEdit::Normal, m_ctx->bookmarks.items().at(r).note, &ok);
-    if (ok)
+    if (ok && r < m_ctx->bookmarks.size())
         m_ctx->bookmarks.setNote(r, note);
 }
 
@@ -284,12 +321,12 @@ BlacklistDialog::BlacklistDialog(AppContext *ctx, QWidget *parent) : QDialog(par
 {
     setWindowTitle(tr("Blacklist"));
     m_table = makeTable({tr("Active"), tr("Channel"), tr("Topic"), tr("Title"),
-                         tr("Topic/title")});
-    m_table->setObjectName(QStringLiteral("blacklistTable"));
+                         tr("Topic/title"), tr("Films")});
+    m_table->setObjectName(QStringLiteral("blacklistTable2"));
     m_table->setEditTriggers(QAbstractItemView::DoubleClicked | QAbstractItemView::EditKeyPressed
                              | QAbstractItemView::AnyKeyPressed);
-    const int cw[] = {50, 110, 200, 200, 200};
-    for (int i = 0; i < 5; ++i)
+    const int cw[] = {50, 110, 180, 180, 180, 60};
+    for (int i = 0; i < 6; ++i)
         m_table->setColumnWidth(i, cw[i]);
     for (const BlacklistRule &r : ctx->blacklist.rules())
         addRow(r);
@@ -316,8 +353,10 @@ BlacklistDialog::BlacklistDialog(AppContext *ctx, QWidget *parent) : QDialog(par
         m_table->editItem(m_table->currentItem());
     }));
     bar->addWidget(button(this, tr("Delete rule"), [this] {
-        if (m_table->currentRow() >= 0)
+        if (m_table->currentRow() >= 0) {
             m_table->removeRow(m_table->currentRow());
+            updateCount();
+        }
     }));
     bar->addStretch();
     bar->addWidget(m_count);
@@ -344,6 +383,13 @@ BlacklistDialog::BlacklistDialog(AppContext *ctx, QWidget *parent) : QDialog(par
     lay->addLayout(form);
     lay->addWidget(buttons);
     resize(820, 560);
+    m_counter = new HitCounter(this);
+    connect(m_counter, &HitCounter::counted, this, [this](const QVector<int> &hits) {
+        const QSignalBlocker block(m_table);
+        for (int i = 0; i < m_table->rowCount() && i < hits.size(); ++i)
+            showHits(m_table->item(i, 5), hits.at(i));
+        m_table->viewport()->update();
+    });
     connect(m_table, &QTableWidget::itemChanged, this, &BlacklistDialog::updateCount);
     updateCount();
 }
@@ -360,14 +406,21 @@ void BlacklistDialog::addRow(const BlacklistRule &r)
     m_table->setItem(row, 2, item(r.thema));
     m_table->setItem(row, 3, item(r.title));
     m_table->setItem(row, 4, item(r.themaTitle));
+    auto *hits = new QTableWidgetItem;
+    hits->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
+    m_table->setItem(row, 5, hits);
 }
 
 void BlacklistDialog::updateCount()
 {
     m_count->setText(tr("%1 rules").arg(m_table->rowCount()));
+    if (m_ctx->store.size() > 0)
+        m_counter->count([rules = rules(true), films = m_ctx->store.films()](const std::atomic_bool *cancel) {
+            return Blacklist::countMatches(rules, films, cancel);
+        });
 }
 
-void BlacklistDialog::accept()
+QVector<BlacklistRule> BlacklistDialog::rules(bool withEmpty) const
 {
     QVector<BlacklistRule> rules;
     for (int r = 0; r < m_table->rowCount(); ++r) {
@@ -378,9 +431,14 @@ void BlacklistDialog::accept()
         rule.thema = text(2);
         rule.title = text(3);
         rule.themaTitle = text(4);
-        if (!rule.isEmpty())
+        if (withEmpty || !rule.isEmpty())
             rules.append(rule);
     }
+    return rules;
+}
+
+void BlacklistDialog::accept()
+{
     AppSettings &s = m_ctx->settings;
     s.blacklistEnabled = m_enabled->isChecked();
     s.blacklistIsWhitelist = m_whitelist->isChecked();
@@ -388,6 +446,6 @@ void BlacklistDialog::accept()
     s.hideFutureFilms = m_hideFuture->isChecked();
     s.blacklistMinDurationMin = m_minDuration->value();
     s.save();
-    m_ctx->blacklist.setRules(rules); // emits changed -> filter refresh
+    m_ctx->blacklist.setRules(rules(false)); // emits changed -> filter refresh
     QDialog::accept();
 }

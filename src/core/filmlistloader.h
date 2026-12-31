@@ -5,6 +5,7 @@
 #include "appsettings.h"
 #include "film.h"
 #include "filmlistparser.h"
+#include "filmstore.h"
 
 #include <QFile>
 #include <QObject>
@@ -13,7 +14,6 @@
 #include <functional>
 #include <memory>
 
-class FilmStore;
 class QNetworkAccessManager;
 class QNetworkReply;
 
@@ -42,8 +42,12 @@ public:
 
     static QString cacheFullPath();
     static QString cacheDiffPath();
+    static QString cacheIndexPath();   // see ListCache
 
     bool isBusy() const { return m_busy; }
+
+    // Load the list next time even if the one on the server has not changed.
+    static void forgetServerState();
 
 public slots:
     // Load the cached list from disk (full list + newer diff, if any).
@@ -56,14 +60,27 @@ public slots:
 
 signals:
     void progress(const QString &text, int percent);
-    void finished(bool ok, const QString &message);
+    // changed = false: the list on the server is the one we already have
+    void finished(bool ok, const QString &message, bool changed);
 
 private:
     enum class Mode { Full, Diff, Custom };
     void download(const QString &url, const QString &target, Mode mode);
-    void parseAsync(const QString &path, Mode mode, bool deleteAfter = false);
-    void applyResult(FilmListParseResult &&res, Mode mode);
-    void done(bool ok, const QString &msg);
+    struct Loaded
+    {
+        QString error;   // empty = ok
+        int count = 0;   // films in the file that was read
+        bool indexed = false;   // came from the ListCache
+        FilmData data;
+    };
+    // Reads and indexes the file in a worker thread. A downloaded file moves to target if it is fine.
+    void parseAsync(const QString &path, Mode mode, const QString &target = QString());
+    void applyResult(Loaded &&res, Mode mode, const QString &path, const QString &target);
+    void done(bool ok, const QString &msg, bool changed = true);
+    static QString etagKey(const QString &url);
+    static QByteArray optionsKey(const FilmListLoadOptions &opts);
+    // Identifies the saved lists together with the options they were read with.
+    static QByteArray indexKey(const FilmListLoadOptions &opts);
 
     QNetworkAccessManager *m_nam;
     FilmStore *m_store;
@@ -74,4 +91,9 @@ private:
     std::shared_ptr<std::atomic_bool> m_cancel;
     bool m_busy = false;
     bool m_fromCache = false;
+    bool m_conditional = false;   // ask the server only for a list we do not have yet
+    QString m_writeError;
+    QByteArray m_etag;
+    QString m_etagUrl;
+    QByteArray m_baseOptions;     // options of the list in memory, empty if it is not the saved one
 };

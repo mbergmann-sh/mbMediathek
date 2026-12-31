@@ -48,9 +48,14 @@ public:
     qint64 bytesTotal = 0;
     qint64 speed = 0;          // bytes/s
     int remainingSecs = -1;
+    int retries = 0;           // automatic retries so far
+    qint64 retryAt = 0;        // ms since epoch; a queued download waits until then
+    qint64 retryBytes = 0;     // bytesDone at the last failure
     QString message;
 
     QString targetPath() const;
+    // ffmpeg writes here until it is done ("Film.part.mp4": it needs to see the real suffix)
+    QString ffmpegTempPath() const;
     QString stateText() const;
     bool isActive() const { return state == State::Queued || state == State::Running; }
 };
@@ -90,6 +95,10 @@ public:
     void stopAll();
     void removeFinished();
 
+    // Failed connections are retried after delaysMs[0], delaysMs[1], …; a download without any
+    // progress for stallMs counts as failed.
+    void setRetryPolicy(const QVector<int> &delaysMs, int stallMs);
+
     int runningCount() const;
     int queuedCount() const;
     qint64 totalSpeed() const;
@@ -110,7 +119,10 @@ private:
     void launch(DownloadItem &item);
     void launchDirect(DownloadItem &item, Job &job);
     void launchFfmpeg(DownloadItem &item, Job &job);
-    void finishJob(int id, bool ok, const QString &message);
+    enum class Outcome { Ok, Failed, Retry };   // Retry: failed, but worth another try
+    void finishJob(int id, Outcome outcome, QString message); // by value: deletes the job
+    void abortJob(Job &job, const QString &message, bool retry);
+    void checkStalled();
     void postProcess(DownloadItem &item);
     void writeInfoFile(const DownloadItem &item);
     void fetchSubtitle(const DownloadItem &item);
@@ -126,5 +138,7 @@ private:
     QHash<int, Job *> m_jobs;
     int m_nextId = 1;
     QTimer *m_throttle = nullptr;
-    qint64 m_budget = 0;
+    QTimer *m_watchdog = nullptr;
+    QVector<int> m_retryDelays = {5000, 15000, 30000, 60000, 120000};
+    int m_stallMs = 60000;
 };

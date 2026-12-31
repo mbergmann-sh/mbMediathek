@@ -2,6 +2,8 @@
 // Copyright (C) 2026 Michael Bergmann
 #include "filmlistparser.h"
 
+#include "episodes.h"
+
 #include <QDate>
 #include <QTimeZone>
 
@@ -14,6 +16,8 @@ enum Field {
 };
 
 inline QString qs(const std::string &s) { return QString::fromUtf8(s.data(), qsizetype(s.size())); }
+
+inline Url8 url8(const std::string &s) { return s.empty() ? Url8() : Url8(QByteArray(s.data(), qsizetype(s.size()))); }
 
 int parseDuration(const std::string &s)
 {
@@ -351,8 +355,11 @@ void FilmListParser::handleFilm()
         f.sender = qs(val(F_Sender));
         if (f.sender.compare(QLatin1String("rbtv"), Qt::CaseInsensitive) == 0)
             f.sender = QStringLiteral("Radio Bremen TV");
-        if (f.sender == m_lastSender)
-            f.sender = m_lastSender; // share storage
+        const auto known = m_senderPool.constFind(f.sender); // share storage
+        if (known != m_senderPool.cend())
+            f.sender = *known;
+        else
+            m_senderPool.insert(f.sender);
         m_lastSender = f.sender;
     }
     if (val(F_Thema).empty()) {
@@ -380,11 +387,13 @@ void FilmListParser::handleFilm()
     f.durationSecs = parseDuration(val(F_Dauer));
     f.sizeMb = int(parseLong(val(F_Groesse)));
     f.description = QByteArray(val(F_Beschreibung).data(), qsizetype(val(F_Beschreibung).size()));
-    f.url = qs(val(F_Url));
-    f.website = qs(val(F_Website));
-    f.urlSubtitle = qs(val(F_UrlUntertitel));
-    f.urlLow = qs(val(F_UrlKlein));
-    f.urlHd = qs(val(F_UrlHd));
+    f.url = url8(val(F_Url));
+    f.website = url8(val(F_Website));
+    if (f.website == f.url)
+        f.website = f.url; // share storage
+    f.urlSubtitle = url8(val(F_UrlUntertitel));
+    f.urlLow = url8(val(F_UrlKlein));
+    f.urlHd = url8(val(F_UrlHd));
     f.timestamp = parseLong(val(F_DatumL));
     if (f.timestamp == 0 && !val(F_Datum).empty()) {
         // Fallback: "dd.MM.yyyy" + "HH:mm:ss" in local time
@@ -396,14 +405,26 @@ void FilmListParser::handleFilm()
         if (d.isValid())
             f.timestamp = QDateTime(d, tm.isValid() ? tm : QTime(0, 0)).toSecsSinceEpoch();
     }
-    f.geo = qs(val(F_Geo));
+    if (!val(F_Geo).empty()) {
+        // only a handful of different values: share storage
+        QString &geo = m_geoPool[QByteArray(val(F_Geo).data(), qsizetype(val(F_Geo).size()))];
+        if (geo.isEmpty())
+            geo = qs(val(F_Geo));
+        f.geo = geo;
+    }
     if (val(F_Neu) == "true")
         f.set(Film::New);
-    if (f.url.endsWith(QLatin1String(".m3u8")))
+    if (f.url.bytes().endsWith(".m3u8"))
         f.set(Film::Playlist);
 
     if (m_cutoff > 0 && !f.has(Film::Livestream) && f.timestamp != 0 && f.timestamp < m_cutoff)
         return;
+
+    const SeasonEpisode se = SeasonEpisode::parse(f.title);
+    if (se.isValid()) {
+        f.season = qint16(se.season);
+        f.episode = se.episode;
+    }
 
     ++m_accepted;
     m_sink(std::move(f));

@@ -12,7 +12,21 @@
 #include <QGuiApplication>
 #include <algorithm>
 
-FilmTableModel::FilmTableModel(AppContext *ctx, QObject *parent) : QAbstractTableModel(parent), m_ctx(ctx) {}
+FilmTableModel::FilmTableModel(AppContext *ctx, const FilmStore *store, QObject *parent)
+    : QAbstractTableModel(parent), m_ctx(ctx), m_store(store)
+{
+}
+
+int FilmTableModel::aboOf(int film) const
+{
+    if (m_store != &m_ctx->store)
+        return -1; // subscriptions apply to the film list only
+    if (film != m_aboFilm) {
+        m_aboFilm = film;
+        m_abo = m_ctx->abos.match(m_store->at(film));
+    }
+    return m_abo;
+}
 
 int FilmTableModel::rowCount(const QModelIndex &parent) const
 {
@@ -41,6 +55,7 @@ QVariant FilmTableModel::headerData(int section, Qt::Orientation o, int role) co
     case ColSub: return tr("Sub");
     case ColGeo: return tr("Geo");
     case ColAbo: return tr("Subscription");
+    case ColEpisode: return tr("Episode");
     }
     return QVariant();
 }
@@ -49,7 +64,8 @@ QVariant FilmTableModel::data(const QModelIndex &index, int role) const
 {
     if (!index.isValid() || index.row() >= m_rows.size())
         return QVariant();
-    const Film &f = m_ctx->store.at(m_rows.at(index.row()));
+    const int film = m_rows.at(index.row());
+    const Film &f = m_store->at(film);
     if (role == Qt::DisplayRole) {
         switch (index.column()) {
         case ColNr: return index.row() + 1;
@@ -64,9 +80,10 @@ QVariant FilmTableModel::data(const QModelIndex &index, int role) const
         case ColSub: return f.hasSubtitle() ? tr("Sub") : QString();
         case ColGeo: return f.geo;
         case ColAbo: {
-            const int a = m_ctx->abos.match(f);
+            const int a = aboOf(film);
             return a >= 0 ? m_ctx->abos.at(a).name : QString();
         }
+        case ColEpisode: return f.episodeString();
         }
     } else if (role == Qt::DecorationRole && index.column() == ColSender) {
         return SenderIcons::icon(f.sender);
@@ -75,12 +92,13 @@ QVariant FilmTableModel::data(const QModelIndex &index, int role) const
     } else if (role == Qt::TextAlignmentRole) {
         switch (index.column()) {
         case ColNr: case ColSize: return int(Qt::AlignRight | Qt::AlignVCenter);
-        case ColDate: case ColTime: case ColDuration: case ColHd: case ColSub: return int(Qt::AlignCenter);
+        case ColDate: case ColTime: case ColDuration: case ColHd: case ColSub:
+        case ColEpisode: return int(Qt::AlignCenter);
         }
     } else if (role == Qt::ForegroundRole) {
         if (m_ctx->seen.contains(f.url))
             return QBrush(QGuiApplication::palette().color(QPalette::Disabled, QPalette::Text));
-        if (m_ctx->abos.match(f) >= 0)
+        if (aboOf(film) >= 0)
             return QBrush(QColor(0x1a, 0x73, 0xe8));
     } else if (role == Qt::FontRole) {
         if (m_bookmarks.contains(f.url) || f.has(Film::New)) {
@@ -101,12 +119,14 @@ void FilmTableModel::setRows(QVector<int> rows)
 {
     beginResetModel();
     m_rows = std::move(rows);
+    m_aboFilm = -1;
     endResetModel();
     sort(m_sortColumn, m_sortOrder);
 }
 
 void FilmTableModel::refreshAll()
 {
+    m_aboFilm = -1;
     if (!m_rows.isEmpty())
         emit dataChanged(index(0, 0), index(int(m_rows.size()) - 1, ColCount - 1));
 }
@@ -117,15 +137,15 @@ void FilmTableModel::sort(int column, Qt::SortOrder order)
     m_sortOrder = order;
     if (column == ColNr)
         return;
-    const FilmVector &films = m_ctx->store.films();
-    // Case-insensitive compare is much faster than QCollator on ~700k rows.
-    auto cmp = [](const QString &a, const QString &b) { return a.compare(b, Qt::CaseInsensitive) < 0; };
+    const FilmVector &films = m_store->films();
+    const FilmData &d = m_store->data();
 
+    // Texts are compared by the rank calculated when the list was loaded.
     std::function<bool(int, int)> less;
     switch (column) {
-    case ColSender: less = [&](int a, int b) { return cmp(films[a].sender, films[b].sender); }; break;
-    case ColThema: less = [&](int a, int b) { return cmp(films[a].thema, films[b].thema); }; break;
-    case ColTitle: less = [&](int a, int b) { return cmp(films[a].title, films[b].title); }; break;
+    case ColSender: less = [&](int a, int b) { return d.rankSender[a] < d.rankSender[b]; }; break;
+    case ColThema: less = [&](int a, int b) { return d.rankThema[a] < d.rankThema[b]; }; break;
+    case ColTitle: less = [&](int a, int b) { return d.rankTitle[a] < d.rankTitle[b]; }; break;
     case ColDate:
     case ColTime: less = [&](int a, int b) { return films[a].timestamp < films[b].timestamp; }; break;
     case ColDuration: less = [&](int a, int b) { return films[a].durationSecs < films[b].durationSecs; }; break;
@@ -133,12 +153,37 @@ void FilmTableModel::sort(int column, Qt::SortOrder order)
     case ColHd: less = [&](int a, int b) { return films[a].hasHd() < films[b].hasHd(); }; break;
     case ColSub: less = [&](int a, int b) { return films[a].hasSubtitle() < films[b].hasSubtitle(); }; break;
     case ColGeo: less = [&](int a, int b) { return films[a].geo < films[b].geo; }; break;
+    case ColEpisode:
+        less = [&](int a, int b) {
+            return films[a].season != films[b].season ? films[a].season < films[b].season
+                                                      : films[a].episode < films[b].episode;
+        };
+        break;
     default: return;
     }
-    emit layoutAboutToBeChanged();
+    emit layoutAboutToBeChanged({}, QAbstractItemModel::VerticalSortHint);
+    // Selection and current row belong to a film, not to a row number.
+    const QModelIndexList before = persistentIndexList();
+    QHash<int, int> rowOf; // film -> new row
+    QVector<int> filmsBefore;
+    filmsBefore.reserve(before.size());
+    for (const QModelIndex &i : before) {
+        filmsBefore.append(m_rows.at(i.row()));
+        rowOf.insert(filmsBefore.last(), -1);
+    }
     if (order == Qt::AscendingOrder)
         std::stable_sort(m_rows.begin(), m_rows.end(), less);
     else
         std::stable_sort(m_rows.begin(), m_rows.end(), [&](int a, int b) { return less(b, a); });
-    emit layoutChanged();
+    if (!before.isEmpty()) {
+        for (int r = 0; r < m_rows.size(); ++r)
+            if (const auto it = rowOf.find(m_rows.at(r)); it != rowOf.end())
+                it.value() = r;
+        QModelIndexList after;
+        after.reserve(before.size());
+        for (int i = 0; i < before.size(); ++i)
+            after.append(index(rowOf.value(filmsBefore.at(i)), before.at(i).column()));
+        changePersistentIndexList(before, after);
+    }
+    emit layoutChanged({}, QAbstractItemModel::VerticalSortHint);
 }

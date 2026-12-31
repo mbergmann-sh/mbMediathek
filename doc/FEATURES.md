@@ -17,9 +17,10 @@ Legende: ✅ umgesetzt · 🟡 vereinfacht umgesetzt · ⏳ offen
 | Lade-Optionen | Trailer/Teaser, Hörfassung, Gebärdensprache, Livestreams ausblenden; nur letzte N Tage; Sender-Auswahl | ✅ |
 | Erkennung | Hörfassung/AD, Gebärdensprache, Trailer/Teaser, „(mit Untertitel)“, Livestream (Thema „Livestream“), m3u8-Playlist, neu-Flag | ✅ |
 | Auto-Update beim Start | wenn Liste leer oder älter als 3 h | ✅ |
-| Lokaler Cache | Liste im Konfig-Ordner | ✅ (`Filmliste-akt.xz` + `Filmliste-diff.xz` im AppData-Ordner) |
+| Lokaler Cache | Liste im Konfig-Ordner | ✅ (`Filmliste-akt.xz` + `Filmliste-diff.xz` im AppData-Ordner, dazu `Filmliste-index.dat` für den schnellen Start; darf gelöscht werden) |
 | Datei/URL manuell laden | Dialog „Filmliste laden“ | ✅ |
-| Staffel/Episode-Erkennung | regelbasiert je Sender | ⏳ |
+| Staffel/Episode-Erkennung | regelbasiert je Sender | ✅ aus dem Titel (`S01E05`, `(S01/E05)`, „Staffel 1, Folge 5“), Spalte „Folge“, `%E` im Dateinamen |
+| Regelmäßige Aktualisierung | im laufenden Betrieb, einstellbar | ✅ nur wenn der Server eine neuere Liste hat (ETag) |
 
 ## 2. Tab „Filme“ (Suche/Filter)
 
@@ -34,7 +35,9 @@ Legende: ✅ umgesetzt · 🟡 vereinfacht umgesetzt · ⏳ offen
 | Gesehen-Markierung (Historie) | ✅ |
 | Kontextmenü: Abspielen, Speichern, Merken, Abo anlegen, Blacklist-Eintrag, URL kopieren | ✅ |
 | Lucene-Abfragesprache | ⏳ (statt dessen MV-kompatibles Suchfeld) |
-| Duplikat-Erkennung, Sender-Icons, Bandbreiten-Diagramm | ⏳ |
+| Gespeicherte Filter | ✅ |
+| Doppelte Filme und Geo-gesperrte ausblenden | ✅ |
+| Bandbreiten-Diagramm | ⏳ |
 
 ## 3. Abspielen / Programmsets
 
@@ -54,6 +57,7 @@ Legende: ✅ umgesetzt · 🟡 vereinfacht umgesetzt · ⏳ offen
 | Untertitel mitladen, TTML → SRT konvertieren | ✅ |
 | Infodatei (.txt) mitspeichern | ✅ |
 | Download-Liste persistent | ✅ |
+| Automatische Wiederholung mit Fortsetzen bei Abbruch oder Stillstand | ✅ |
 | Bandbreitenbegrenzung | ✅ (gesamt, kB/s, nur direkte Downloads) |
 | Dialog „Film speichern“: Qualität mit Dateigrößen (HEAD-Abfrage), Zielordner mit Verlauf und Auswahl, Dateiname, freier Speicher mit Warnung, Untertitel, Infodatei, sofort starten; auch für mehrere Filme | ✅ |
 | „Download ändern …“ (Ordner, Name, Optionen; .part-Datei wird mitverschoben) | ✅ |
@@ -68,6 +72,7 @@ Legende: ✅ umgesetzt · 🟡 vereinfacht umgesetzt · ⏳ offen
 | „Abos suchen“: Downloads für passende Filme anlegen, bereits geladene über Abo-Historie überspringen | ✅ |
 | Abo-Spalte in der Filmtabelle | ✅ |
 | Automatisch nach Laden der Filmliste | ✅ (Option) |
+| Trefferzahl je Abo und je Blacklist-Regel, 0 in Rot | ✅ |
 
 ## 6. Merkliste (Bookmarks)
 
@@ -81,6 +86,16 @@ Legende: ✅ umgesetzt · 🟡 vereinfacht umgesetzt · ⏳ offen
 
 ✅ Downloadordner, Dateinamenmuster, max. Feldlänge, parallele Downloads, Bandbreite, ffmpeg-/Player-Befehl, bevorzugte Auflösung, Untertitel/Infodatei, Filmliste: Tage/Ausschlüsse/Auto-Update/Quelle, Abos automatisch suchen. Speicherung: `QSettings` + JSON-Dateien im AppData-Ordner.
 
-## 9. Nicht übernommen (bewusst/später)
+## 9. Audiothek, Livestreams, Online-Suche, Hintergrund
 
-⏳ Audiothek (eigene DB von hlssi.mediathekview.de), Livestream-Tab über Zapp-API (Livestreams der Filmliste sind enthalten), Update-Prüfung, Tray-Icon/Benachrichtigungen, macOS-/Windows-Spezifika, Import alter MV-Konfiguration (`mediathek.xml`).
+| Funktion | mbMediathek |
+|---|---|
+| Audiothek (SQLite-Datei von `hlssi.mediathekview.de`): suchen, abspielen, speichern | ✅ |
+| Livestreams mit laufendem Programm (Zapp-Schnittstelle) | ✅ |
+| Online-Suche bei ARD, ZDF und ARTE | ✅ ARTE als HLS-Stream (Download über ffmpeg) |
+| Symbol im Infobereich, Benachrichtigungen, Weiterlaufen beim Schließen, `--minimized` | ✅ |
+| Übernahme aus MediathekView (`mediathek.xml`, `abo-rules.json`, `blacklist-rules.json`, `history.db`, `history.txt` …) | ✅ |
+
+## 10. Nicht übernommen (bewusst/später)
+
+⏳ Update-Prüfung, macOS-/Windows-Spezifika.
