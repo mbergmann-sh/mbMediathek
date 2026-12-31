@@ -20,7 +20,7 @@
 #include <QTranslator>
 
 #ifndef MBM_VERSION
-#define MBM_VERSION "1.0.0"
+#define MBM_VERSION "1.0.1"
 #endif
 
 // Installs the UI translation. Source strings are English; German comes from

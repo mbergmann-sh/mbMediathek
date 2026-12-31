@@ -1,7 +1,7 @@
 TEMPLATE = app
 TARGET = mbMediathek
 CONFIG += c++17 lrelease embed_translations
-VERSION = 1.0.0
+VERSION = 1.0.1
 DEFINES += MBM_VERSION=\\\"$$VERSION\\\"
 
 # UI translations (source language: English). Update with: lupdate src/app/app.pro

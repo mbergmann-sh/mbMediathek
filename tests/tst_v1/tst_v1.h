@@ -24,6 +24,8 @@ private slots:
     void brokenListKeepsCache();
     void unchangedList();
     void brokenDiffFallsBack();
+    void fastStart();
+    void playerArguments();
     // films
     void episodes_data();
     void episodes();

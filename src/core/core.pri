@@ -22,7 +22,8 @@ HEADERS += \
     $$PWD/filmlistparser.h \
     $$PWD/filmstore.h \
     $$PWD/appsettings.h \
-    $$PWD/filmlistloader.h
+    $$PWD/filmlistloader.h \
+    $$PWD/listcache.h
 
 SOURCES += \
     $$PWD/film.cpp \
@@ -30,7 +31,8 @@ SOURCES += \
     $$PWD/filmlistparser.cpp \
     $$PWD/filmstore.cpp \
     $$PWD/appsettings.cpp \
-    $$PWD/filmlistloader.cpp
+    $$PWD/filmlistloader.cpp \
+    $$PWD/listcache.cpp
 
 HEADERS += \
     $$PWD/jsonio.h \

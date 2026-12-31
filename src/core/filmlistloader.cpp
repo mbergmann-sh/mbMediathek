@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Michael Bergmann
 #include "filmlistloader.h"
 
+#include "listcache.h"
 #include "xzdecoder.h"
 
 #include <QCoreApplication>
@@ -14,6 +15,7 @@
 #include <QSettings>
 #include <QSysInfo>
 #include <QTemporaryFile>
+#include <QThreadPool>
 #include <QtConcurrent/QtConcurrentRun>
 #include <cstring>
 #include <utility>
@@ -114,6 +116,30 @@ FilmListLoader::~FilmListLoader()
 
 QString FilmListLoader::cacheFullPath() { return AppSettings::dataFile(QStringLiteral("Filmliste-akt.xz")); }
 QString FilmListLoader::cacheDiffPath() { return AppSettings::dataFile(QStringLiteral("Filmliste-diff.xz")); }
+QString FilmListLoader::cacheIndexPath() { return AppSettings::dataFile(QStringLiteral("Filmliste-index.dat")); }
+
+QByteArray FilmListLoader::optionsKey(const FilmListLoadOptions &o)
+{
+    QStringList excluded(o.excludedSenders.begin(), o.excludedSenders.end());
+    excluded.sort();
+    QByteArray k = QCoreApplication::applicationVersion().toUtf8();
+    for (bool b : {o.loadTrailer, o.loadAudioDescription, o.loadSignLanguage, o.loadLivestreams})
+        k += b ? '1' : '0';
+    if (o.days > 0)   // the oldest day to load moves on every day
+        k += QDate::currentDate().addDays(-o.days).toString(Qt::ISODate).toLatin1();
+    return k + '|' + excluded.join(QLatin1Char('|')).toUtf8();
+}
+
+QByteArray FilmListLoader::indexKey(const FilmListLoadOptions &opts)
+{
+    QByteArray k = optionsKey(opts);
+    for (const QString &path : {cacheFullPath(), cacheDiffPath()}) {
+        const QFileInfo fi(path);
+        k += '|' + (fi.exists() ? QByteArray::number(fi.size()) + '/' + QByteArray::number(fi.lastModified().toMSecsSinceEpoch())
+                                : QByteArray("-"));
+    }
+    return k;
+}
 
 FilmListParseResult FilmListLoader::parseData(const QByteArray &data, const FilmListLoadOptions &opts)
 {
@@ -304,6 +330,7 @@ void FilmListLoader::parseAsync(const QString &path, Mode mode, const QString &t
     const FilmListLoadOptions opts = m_opts;
     // At startup a newer cached diff list is applied as well.
     const QString diffPath = m_fromCache ? cacheDiffPath() : QString();
+    const QByteArray key = m_fromCache ? indexKey(opts) : QByteArray();
     const FilmVector base = mode == Mode::Diff ? m_store->films() : FilmVector();
     const FilmListMeta baseMeta = m_store->meta();
     QPointer<FilmListLoader> self(this);
@@ -316,14 +343,19 @@ void FilmListLoader::parseAsync(const QString &path, Mode mode, const QString &t
             QFile::remove(path);
         applyResult(std::move(res), mode, path, target);
     });
-    watcher->setFuture(QtConcurrent::run([path, opts, cancel, self, diffPath, base, baseMeta, mode]() {
+    watcher->setFuture(QtConcurrent::run([path, opts, cancel, self, diffPath, base, baseMeta, mode, key]() {
+        Loaded out;
+        if (!key.isEmpty() && ListCache::read(cacheIndexPath(), key, &out.data)) {
+            out.indexed = true;
+            out.count = int(out.data.films.size());
+            return out;
+        }
         FilmListParseResult res = parseFile(path, opts, [self](int pct) {
             if (self)
                 QMetaObject::invokeMethod(self, [self, pct] {
                     if (self) emit self->progress(tr("Reading film list …"), pct);
                 }, Qt::QueuedConnection);
         }, cancel.get());
-        Loaded out;
         if (!res.ok) {
             out.error = res.error.isEmpty() ? tr("Unknown error") : res.error;
             return out;
@@ -377,6 +409,15 @@ void FilmListLoader::applyResult(Loaded &&res, Mode mode, const QString &path, c
         s.setValue(etagKey(m_etagUrl), m_etag);
     }
     m_store->setData(std::move(res.data));
+    const QByteArray options = optionsKey(m_opts);
+    if (mode == Mode::Custom)
+        m_baseOptions.clear();
+    else if (mode == Mode::Full)
+        m_baseOptions = options;
+    if (!res.indexed && m_baseOptions == options && m_store->size() > 0) {
+        // Prepare the next start. Not urgent, the list can already be used.
+        QThreadPool::globalInstance()->start([data = m_store->data(), key = indexKey(m_opts)] { ListCache::write(cacheIndexPath(), data, key); });
+    }
     done(true, mode == Mode::Diff ? tr("Diff list with %1 films merged").arg(res.count)
                                   : tr("%1 films loaded").arg(m_store->size()));
 }

@@ -42,6 +42,7 @@ public:
 
     static QString cacheFullPath();
     static QString cacheDiffPath();
+    static QString cacheIndexPath();   // see ListCache
 
     bool isBusy() const { return m_busy; }
 
@@ -69,6 +70,7 @@ private:
     {
         QString error;   // empty = ok
         int count = 0;   // films in the file that was read
+        bool indexed = false;   // came from the ListCache
         FilmData data;
     };
     // Reads and indexes the file in a worker thread. A downloaded file moves to target if it is fine.
@@ -76,6 +78,9 @@ private:
     void applyResult(Loaded &&res, Mode mode, const QString &path, const QString &target);
     void done(bool ok, const QString &msg, bool changed = true);
     static QString etagKey(const QString &url);
+    static QByteArray optionsKey(const FilmListLoadOptions &opts);
+    // Identifies the saved lists together with the options they were read with.
+    static QByteArray indexKey(const FilmListLoadOptions &opts);
 
     QNetworkAccessManager *m_nam;
     FilmStore *m_store;
@@ -90,4 +95,5 @@ private:
     QString m_writeError;
     QByteArray m_etag;
     QString m_etagUrl;
+    QByteArray m_baseOptions;     // options of the list in memory, empty if it is not the saved one
 };

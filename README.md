@@ -22,7 +22,7 @@ Details und Stand: [doc/FEATURES.md](doc/FEATURES.md).
 
 ![Reiter Filme mit einer künstlichen Filmliste](doc/screenshot-filme.png)
 
-Leistung (synthetische Liste, 700 000 Filme, 4 Kerne): Einlesen ca. 6 s, ca. 600 MB RAM, Suche 20–100 ms.
+Leistung (synthetische Liste, 700 000 Filme, 4 Kerne): erstes Einlesen ca. 7 s, jeder weitere Start ca. 1 s, ca. 600 MB RAM, Suche 20–100 ms.
 
 ## Online-Dienste
 

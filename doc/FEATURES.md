@@ -17,7 +17,7 @@ Legende: ✅ umgesetzt · 🟡 vereinfacht umgesetzt · ⏳ offen
 | Lade-Optionen | Trailer/Teaser, Hörfassung, Gebärdensprache, Livestreams ausblenden; nur letzte N Tage; Sender-Auswahl | ✅ |
 | Erkennung | Hörfassung/AD, Gebärdensprache, Trailer/Teaser, „(mit Untertitel)“, Livestream (Thema „Livestream“), m3u8-Playlist, neu-Flag | ✅ |
 | Auto-Update beim Start | wenn Liste leer oder älter als 3 h | ✅ |
-| Lokaler Cache | Liste im Konfig-Ordner | ✅ (`Filmliste-akt.xz` + `Filmliste-diff.xz` im AppData-Ordner) |
+| Lokaler Cache | Liste im Konfig-Ordner | ✅ (`Filmliste-akt.xz` + `Filmliste-diff.xz` im AppData-Ordner, dazu `Filmliste-index.dat` für den schnellen Start; darf gelöscht werden) |
 | Datei/URL manuell laden | Dialog „Filmliste laden“ | ✅ |
 | Staffel/Episode-Erkennung | regelbasiert je Sender | ✅ aus dem Titel (`S01E05`, `(S01/E05)`, „Staffel 1, Folge 5“), Spalte „Folge“, `%E` im Dateinamen |
 | Regelmäßige Aktualisierung | im laufenden Betrieb, einstellbar | ✅ nur wenn der Server eine neuere Liste hat (ETag) |

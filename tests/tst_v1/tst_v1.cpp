@@ -12,9 +12,11 @@
 #include "filmstore.h"
 #include "history.h"
 #include "httpserver.h"
+#include "listcache.h"
 #include "livetv.h"
 #include "mvimport.h"
 #include "onlinesearch.h"
+#include "programs.h"
 #include "savedfilters.h"
 #include "tst_v1.h"
 
@@ -442,6 +444,117 @@ void TstV1::placeholdersInTitle()
     const QString name = FileNameBuilder::build("%t-%T", f, f.url, 0);
     QVERIFY2(!name.contains("ARD"), qPrintable(name));
     QCOMPARE(name.count("50"), 1);
+}
+
+static bool sameFilm(const Film &a, const Film &b)
+{
+    return a.sender == b.sender && a.thema == b.thema && a.title == b.title && a.description == b.description
+        && a.url == b.url && a.urlLow == b.urlLow && a.urlHd == b.urlHd && a.urlSubtitle == b.urlSubtitle
+        && a.website == b.website && a.geo == b.geo && a.timestamp == b.timestamp && a.durationSecs == b.durationSecs
+        && a.sizeMb == b.sizeMb && a.episode == b.episode && a.season == b.season && a.flags == b.flags;
+}
+
+static bool sameData(const FilmData &a, const FilmData &b)
+{
+    if (a.films.size() != b.films.size())
+        return false;
+    for (int i = 0; i < int(a.films.size()); ++i)
+        if (!sameFilm(a.films.at(i), b.films.at(i)))
+            return false;
+    return a.meta.created == b.meta.created && a.meta.id == b.meta.id && a.senders == b.senders && a.themen == b.themen
+        && a.urlIndex == b.urlIndex && a.rankSender == b.rankSender && a.rankThema == b.rankThema && a.rankTitle == b.rankTitle;
+}
+
+void TstV1::fastStart()
+{
+    // Several blocks, with duplicates in both orders and in different blocks
+    FilmVector films;
+    for (int i = 0; i < 20000; ++i) {
+        Film f = film(i % 3 ? "SWR" : "ARD", QStringLiteral("Thema %1").arg(i / 7), QStringLiteral("Ärger %1").arg(i * 7919 % 20000),
+                      QStringLiteral("http://x/%1.mp4").arg(i % 17001));
+        f.description = "Übersicht " + QByteArray::number(i);
+        f.urlHd = QStringLiteral("9|hd.mp4");
+        f.urlLow = i % 2 ? QStringLiteral("9|low.mp4") : QString();
+        f.urlSubtitle = QStringLiteral("http://x/ut.xml");
+        f.website = QStringLiteral("http://x/seite");
+        f.geo = i % 5 ? QString() : QStringLiteral("DE-AT");
+        f.timestamp = 1'700'000'000 + i;
+        f.durationSecs = i;
+        f.sizeMb = i + 1;
+        f.episode = i % 9;
+        f.season = qint16(i % 4);
+        f.set(Film::New, i % 2);
+        films.append(f);
+    }
+    FilmListMeta meta;
+    meta.created = QDateTime::currentDateTimeUtc();
+    meta.id = QStringLiteral("id");
+    const FilmData data = FilmData::build(std::move(films), meta);
+    QTemporaryDir dir;
+    const QString path = dir.filePath(QStringLiteral("index.dat"));
+    QVERIFY(ListCache::write(path, data, "key"));
+    FilmData again;
+    QVERIFY(!ListCache::read(path, "other", &again));
+    QVERIFY(ListCache::read(path, "key", &again));
+    QVERIFY(sameData(data, again));
+    // Damaged or cut off files are noticed
+    QByteArray raw = readFile(path);
+    QVERIFY(writeFile(path, raw.left(raw.size() - 100)));
+    QVERIFY(!ListCache::read(path, "key", &again));
+    raw[raw.size() - 5000] = char(raw.at(raw.size() - 5000) ^ 0x55);
+    QVERIFY(writeFile(path, raw));
+    QVERIFY(!ListCache::read(path, "key", &again));
+
+    // The loader writes the file after reading the list and uses it at the next start.
+    QThreadPool::globalInstance()->waitForDone();
+    const QString index = FilmListLoader::cacheIndexPath();
+    QFile::remove(index);
+    QFile::remove(FilmListLoader::cacheDiffPath());
+    QVERIFY(writeFile(FilmListLoader::cacheFullPath(), readFile(dataPath("sample.json.xz"))));
+    QNetworkAccessManager nam;
+    auto start = [&nam](const FilmListLoadOptions &o, FilmStore &store) {
+        FilmListLoader loader(&nam, &store);
+        QSignalSpy done(&loader, &FilmListLoader::finished);
+        loader.loadCached(o);
+        const bool ok = done.wait(5000) && done.at(0).at(0).toBool();
+        QThreadPool::globalInstance()->waitForDone();
+        return ok;
+    };
+    FilmListLoadOptions all;
+    FilmStore first, second, third, fourth;
+    QVERIFY(start(all, first));
+    const QDateTime written = QFileInfo(index).lastModified();
+    QVERIFY(written.isValid());
+    QTest::qWait(30);
+    QVERIFY(start(all, second));
+    QVERIFY(sameData(first.data(), second.data()));
+    QCOMPARE(QFileInfo(index).lastModified(), written);   // read, not written again
+    // Other options must not get the old films
+    FilmListLoadOptions without = all;
+    without.excludedSenders.insert(first.at(0).sender);
+    QVERIFY(start(without, third));
+    QVERIFY(third.size() < first.size());
+    // A damaged file only costs time
+    QVERIFY(writeFile(index, "nonsense"));
+    QVERIFY(start(all, fourth));
+    QVERIFY(sameData(first.data(), fourth.data()));
+}
+
+void TstV1::playerArguments()
+{
+    const QString url = QStringLiteral("https://x/a.mp4");
+    QCOMPARE(Programs::playerCommand(QStringLiteral("vlc %f --play-and-exit"), url),
+             QStringList({QStringLiteral("vlc"), url, QStringLiteral("--play-and-exit")}));
+    QCOMPARE(Programs::playerCommand(QStringLiteral("vlc"), url), QStringList({QStringLiteral("vlc"), url}));
+    QVERIFY(Programs::playerCommand(QString(), url).isEmpty());
+#ifdef Q_OS_WIN
+    // VLC opens an empty playlist for "C:/..."
+    QCOMPARE(Programs::playerCommand(QStringLiteral("vlc %f"), QStringLiteral("C:/Users/Ä B/Film 1.mp4")).at(1),
+             QStringLiteral("C:\\Users\\Ä B\\Film 1.mp4"));
+#else
+    QCOMPARE(Programs::playerCommand(QStringLiteral("vlc %f"), QStringLiteral("/home/Ä B/Film 1.mp4")).at(1),
+             QStringLiteral("/home/Ä B/Film 1.mp4"));
+#endif
 }
 
 void TstV1::duplicates()
